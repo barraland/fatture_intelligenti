@@ -1,0 +1,20 @@
+{# Counter chips per filtraggio. Variabili: buckets (dict), active (str), oob (bool optional). #}
+{% set chips = [
+  ("all", "Tutto", "bg-gray-100 text-gray-700 border-gray-300", "bg-gray-700 text-white"),
+  ("certi", "Match certi", "bg-green-50 text-green-700 border-green-200", "bg-green-600 text-white"),
+  ("rivedere", "Da rivedere", "bg-yellow-50 text-yellow-700 border-yellow-200", "bg-yellow-600 text-white"),
+  ("parziali", "Parziali", "bg-orange-50 text-orange-700 border-orange-200", "bg-orange-600 text-white"),
+  ("no_match", "No match", "bg-red-50 text-red-700 border-red-200", "bg-red-600 text-white"),
+  ("na", "N/A", "bg-gray-100 text-gray-500 border-gray-200", "bg-gray-500 text-white"),
+] %}
+<div id="reconciliation-counters" class="flex items-center gap-2 mb-6 flex-wrap" {% if oob %}hx-swap-oob="true"{% endif %}>
+  {% for key, label, base_cls, active_cls in chips %}
+    {% set count = buckets.get(key, 0) %}
+    <a href="/reconciliation?bucket={{ key }}"
+       class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium border transition
+              {% if active == key %}{{ active_cls }} border-transparent{% else %}{{ base_cls }} hover:opacity-80{% endif %}">
+      <span>{{ label }}</span>
+      <span class="font-bold tabular-nums">{{ count }}</span>
+    </a>
+  {% endfor %}
+</div>

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Riconciliazione · FatturaSmart{% endblock %}
+
+{% block content %}
+<header class="mb-6 flex items-center justify-between">
+  <div>
+    <h1 class="text-2xl font-semibold text-gray-900">Riconciliazione fatture ↔ ordini</h1>
+    <p class="text-sm text-gray-500 mt-1">
+      Verifica i match automatici, conferma quelli probabili, marca come N/A le fatture senza ordine corrispondente (es. utenze).
+    </p>
+  </div>
+  <button
+    type="button"
+    hx-post="/api/reconcile/run"
+    hx-swap="none"
+    hx-on::after-request="if(event.detail.successful){location.reload()}"
+    class="text-sm px-3 py-1.5 border border-blue-500 bg-blue-600 text-white rounded hover:bg-blue-700"
+  >Riconcilia tutto</button>
+</header>
+
+{# ============ Counters / Filtri ============ #}
+{% include "partials/reconciliation_counters.html" %}
+
+{# ============ Tabella ============ #}
+<section class="bg-white border border-gray-200 rounded-lg overflow-hidden mb-4">
+  <table class="min-w-full text-sm divide-y divide-gray-200">
+    <thead class="bg-gray-50 text-gray-600">
+      <tr>
+        <th class="px-4 py-3 text-left font-medium">Fattura</th>
+        <th class="px-4 py-3 text-left font-medium">Emittente</th>
+        <th class="px-4 py-3 text-right font-medium">Totale</th>
+        <th class="px-4 py-3 text-left font-medium">Match</th>
+        <th class="px-4 py-3 text-right font-medium">Imp. match</th>
+        <th class="px-4 py-3"></th>
+      </tr>
+    </thead>
+    <tbody id="reconciliation-tbody" class="divide-y divide-gray-100">
+      {% if not invoices %}
+        <tr><td colspan="6" class="px-4 py-10 text-center text-gray-400">
+          Nessuna fattura in questo bucket.
+        </td></tr>
+      {% else %}
+        {% for inv in invoices %}
+          {% include "partials/reconciliation_row.html" %}
+        {% endfor %}
+      {% endif %}
+    </tbody>
+  </table>
+</section>
+
+{# ============ Side-by-side panel (caricato via HTMX) ============ #}
+<div id="reconciliation-panel" class="mb-8"></div>
+{% endblock %}

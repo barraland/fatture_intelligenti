@@ -1,0 +1,161 @@
+{# Side panel dettaglio PO.
+   Variabili: po (PurchaseOrder), billing (dict), matches (list[InvoiceOrderMatch]). #}
+{% set stato_key = po.stato_ordine.value if po.stato_ordine.value is defined else po.stato_ordine %}
+
+<section class="bg-white border-2 border-blue-300 rounded-lg overflow-hidden shadow-md">
+  <header class="px-4 py-3 bg-blue-50 border-b border-blue-200 flex items-center justify-between">
+    <div>
+      <h2 class="font-semibold text-gray-900">
+        Ordine {{ po.numero_ordine }}
+        <span class="text-sm font-normal text-gray-500 ml-2">{{ po.data_ordine.strftime('%d/%m/%Y') }}</span>
+      </h2>
+      <p class="text-xs text-gray-600">
+        {{ po.fornitore_ragione_sociale }}
+        {% if po.fornitore_piva %} · <span class="font-mono">{{ po.fornitore_piva }}</span>{% endif %}
+        {% if po.riferimento_interno %} · Rif. {{ po.riferimento_interno }}{% endif %}
+      </p>
+    </div>
+    <button type="button"
+            onclick="document.getElementById('order-panel').innerHTML=''"
+            class="text-gray-500 hover:text-gray-800 text-xl leading-none"
+            title="Chiudi pannello">&times;</button>
+  </header>
+
+  <div class="p-4 grid grid-cols-1 lg:grid-cols-2 gap-4">
+
+    {# =========== SINISTRA: dati PO + righe =========== #}
+    <div class="border border-gray-200 rounded-lg p-4">
+      <h3 class="text-xs uppercase font-semibold text-gray-600 mb-3 tracking-wide">Dati ordine</h3>
+      <dl class="grid grid-cols-2 gap-x-3 gap-y-1.5 text-sm mb-4">
+        <dt class="text-gray-500">Stato ordine</dt>
+        <dd>{{ stato_key }}</dd>
+        <dt class="text-gray-500">Importo totale</dt>
+        <dd class="font-medium tabular-nums">
+          {{ '{:,.2f} €'.format(po.importo_totale)|replace(',', 'X')|replace('.', ',')|replace('X', '.') }}
+        </dd>
+        {% if po.fornitore_indirizzo %}
+          <dt class="text-gray-500">Indirizzo</dt><dd class="col-span-1 text-xs">{{ po.fornitore_indirizzo }}</dd>
+        {% endif %}
+        {% if po.note %}
+          <dt class="text-gray-500">Note</dt><dd class="col-span-1 text-xs text-gray-700">{{ po.note }}</dd>
+        {% endif %}
+      </dl>
+
+      {# ----- Stato fatturazione ----- #}
+      {% set bill_cls = {
+        'non_fatturato':   'bg-red-50 border-red-200 text-red-800',
+        'parziale':        'bg-yellow-50 border-yellow-200 text-yellow-900',
+        'completo':        'bg-green-50 border-green-200 text-green-800',
+        'sovra_fatturato': 'bg-orange-50 border-orange-300 text-orange-900',
+      }.get(billing.status, 'bg-gray-50 border-gray-200 text-gray-700') %}
+      <div class="border rounded p-3 text-sm mb-4 {{ bill_cls }}">
+        <div class="font-medium mb-1">
+          {% if billing.status == 'completo' %}✓ Completamente fatturato
+          {% elif billing.status == 'parziale' %}⏳ Parzialmente fatturato
+          {% elif billing.status == 'non_fatturato' %}✗ Non fatturato
+          {% elif billing.status == 'sovra_fatturato' %}⚠ Sovra-fatturato!
+          {% endif %}
+        </div>
+        <div class="text-xs tabular-nums">
+          Fatturato: <strong>{{ '{:,.2f}'.format(billing.billed)|replace(',', 'X')|replace('.', ',')|replace('X', '.') }} €</strong>
+          su {{ '{:,.2f}'.format(billing.total)|replace(',', 'X')|replace('.', ',')|replace('X', '.') }} €
+          ({{ billing.n_invoices }} fatture valide)
+        </div>
+        {% if billing.remaining > 0 %}
+          <div class="text-xs mt-1">Residuo da fatturare: {{ '{:,.2f}'.format(billing.remaining)|replace(',', 'X')|replace('.', ',')|replace('X', '.') }} €</div>
+        {% elif billing.remaining < 0 %}
+          <div class="text-xs mt-1">Eccedenza: {{ '{:,.2f}'.format(billing.remaining|abs)|replace(',', 'X')|replace('.', ',')|replace('X', '.') }} €</div>
+        {% endif %}
+      </div>
+
+      <h4 class="text-[11px] uppercase font-semibold text-gray-500 mb-2 tracking-wide">Righe ordine ({{ po.lines|length }})</h4>
+      <div class="overflow-x-auto">
+        <table class="min-w-full text-xs">
+          <thead class="text-gray-500">
+            <tr>
+              <th class="text-left py-1 pr-2">#</th>
+              <th class="text-left py-1 pr-2">Codice</th>
+              <th class="text-left py-1 pr-2">Descrizione</th>
+              <th class="text-right py-1 pr-2">Qta</th>
+              <th class="text-right py-1 pr-2">Prezzo</th>
+              <th class="text-right py-1 pr-2">IVA%</th>
+              <th class="text-right py-1">Importo</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100">
+            {% for line in po.lines %}
+              <tr>
+                <td class="py-1.5 pr-2 text-gray-400">{{ line.riga_numero }}</td>
+                <td class="py-1.5 pr-2 font-mono text-[10px]">{{ line.codice_articolo or '—' }}</td>
+                <td class="py-1.5 pr-2 max-w-xs">{{ line.descrizione }}</td>
+                <td class="py-1.5 pr-2 text-right tabular-nums">{{ line.quantita }} {{ line.unita_misura or '' }}</td>
+                <td class="py-1.5 pr-2 text-right tabular-nums">{{ line.prezzo_unitario }}</td>
+                <td class="py-1.5 pr-2 text-right tabular-nums">{{ line.aliquota_iva }}</td>
+                <td class="py-1.5 text-right tabular-nums font-medium">{{ line.importo_riga }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    {# =========== DESTRA: fatture collegate =========== #}
+    <div class="border border-gray-200 rounded-lg p-4">
+      <h3 class="text-xs uppercase font-semibold text-gray-600 mb-3 tracking-wide">
+        Fatture collegate ({{ matches|length }})
+      </h3>
+
+      {% if not matches %}
+        <p class="text-sm text-gray-400 italic">Nessuna fattura collegata a questo ordine.</p>
+      {% else %}
+        {% for m in matches %}
+          {% set mt = m.match_status.value if m.match_status.value is defined else m.match_status %}
+          {% set type_cls = {
+            'auto_certain':  ('bg-green-100 text-green-800', 'Auto · certo'),
+            'auto_probable': ('bg-yellow-100 text-yellow-800', 'Auto · probabile'),
+            'auto_partial':  ('bg-orange-100 text-orange-800', 'Auto · parziale'),
+            'manual':        ('bg-blue-100 text-blue-800', 'Manuale'),
+            'rejected':      ('bg-gray-200 text-gray-600', 'Rifiutato'),
+          } %}
+          {% set chip_cls, chip_label = type_cls.get(mt, ('bg-gray-100', mt)) %}
+          <div class="mb-3 border border-gray-200 rounded-lg p-3 hover:bg-gray-50 transition-colors">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex-1 min-w-0">
+                <div class="font-medium text-gray-900 truncate">
+                  {% if m.invoice.data %}
+                    {{ m.invoice.data.numero }}
+                    <span class="text-xs text-gray-500 font-normal">· {{ m.invoice.data.data_emissione.strftime('%d/%m/%Y') }}</span>
+                  {% else %}
+                    {{ m.invoice.filename }}
+                  {% endif %}
+                </div>
+                <div class="text-xs text-gray-500 truncate">
+                  {% if m.invoice.data %}
+                    {{ m.invoice.data.emittente_ragione_sociale }}
+                    · Totale {{ m.invoice.data.totale_documento }} €
+                  {% endif %}
+                </div>
+                <div class="mt-1 flex items-center gap-2">
+                  <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium {{ chip_cls }}">
+                    {{ chip_label }}
+                  </span>
+                  {% if m.confirmed_by_user %}
+                    <span class="text-[10px] text-green-700">✓ confermato</span>
+                  {% endif %}
+                  <span class="text-[10px] text-gray-500">score {{ m.score }}</span>
+                </div>
+              </div>
+              <div class="text-right">
+                <div class="text-sm font-semibold tabular-nums">
+                  {{ '{:,.2f}'.format(m.importo_match)|replace(',', 'X')|replace('.', ',')|replace('X', '.') }} €
+                </div>
+                <a href="/invoice/{{ m.invoice_id }}"
+                   class="text-[11px] text-blue-600 hover:text-blue-800">apri fattura →</a>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      {% endif %}
+    </div>
+  </div>
+</section>

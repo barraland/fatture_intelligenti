@@ -1,0 +1,312 @@
+/* === Reset & Base === */
+@page {
+  size: A4;
+  margin: 1.8cm 2cm;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-size: 9pt;
+  color: #1a1a1a;
+  line-height: 1.45;
+}
+
+/* === Header === */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 24pt;
+  padding-bottom: 12pt;
+  border-bottom: 2pt solid #2c5282;
+}
+
+.header-left {
+  max-width: 55%;
+}
+
+.logo-placeholder {
+  font-size: 16pt;
+  font-weight: 700;
+  color: #2c5282;
+  margin-bottom: 6pt;
+  letter-spacing: 0.5pt;
+}
+
+.emittente-dati p {
+  font-size: 8pt;
+  color: #4a5568;
+  line-height: 1.5;
+}
+
+.header-right {
+  text-align: right;
+}
+
+.tipo-documento {
+  font-size: 18pt;
+  font-weight: 700;
+  color: #2c5282;
+  margin-bottom: 8pt;
+  letter-spacing: 1pt;
+}
+
+.doc-info {
+  border-collapse: collapse;
+  margin-left: auto;
+}
+
+.doc-info td {
+  padding: 2pt 0 2pt 8pt;
+  font-size: 9pt;
+}
+
+.doc-info .label {
+  color: #718096;
+  font-weight: 600;
+  text-align: right;
+}
+
+/* === Destinatario === */
+.destinatario-box {
+  background: #f7fafc;
+  border: 1pt solid #cbd5e0;
+  border-left: 3pt solid #2c5282;
+  padding: 10pt 14pt;
+  margin-bottom: 20pt;
+}
+
+.destinatario-label {
+  font-size: 7pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #718096;
+  letter-spacing: 1pt;
+  margin-bottom: 4pt;
+}
+
+.destinatario-dati .ragione-sociale {
+  font-size: 11pt;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin-bottom: 3pt;
+}
+
+.destinatario-dati p {
+  font-size: 8.5pt;
+  color: #4a5568;
+  line-height: 1.5;
+}
+
+/* === Tabella Righe === */
+.righe-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 16pt;
+}
+
+.righe-table thead tr {
+  background: #2c5282;
+  color: #fff;
+}
+
+.righe-table th {
+  padding: 6pt 8pt;
+  font-size: 7.5pt;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5pt;
+  text-align: left;
+}
+
+.righe-table th.col-um,
+.righe-table th.col-qty,
+.righe-table th.col-prezzo,
+.righe-table th.col-sconto,
+.righe-table th.col-imponibile {
+  text-align: right;
+}
+
+.righe-table td {
+  padding: 7pt 8pt;
+  font-size: 8.5pt;
+  border-bottom: 0.5pt solid #e2e8f0;
+  vertical-align: top;
+}
+
+.righe-table tbody tr:last-child td {
+  border-bottom: 1.5pt solid #cbd5e0;
+}
+
+.col-codice { width: 8%; }
+.col-desc   { width: 36%; }
+.col-um     { width: 6%; }
+.col-qty    { width: 8%; }
+.col-prezzo { width: 14%; }
+.col-sconto { width: 8%; }
+.col-imponibile { width: 14%; }
+
+.riga-titolo {
+  font-weight: 600;
+  font-size: 8.5pt;
+}
+
+.riga-descrizione {
+  font-size: 7.5pt;
+  color: #718096;
+  font-style: italic;
+}
+
+td.num, th.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+td.center, th.center {
+  text-align: center;
+}
+
+/* === Note === */
+.note-section {
+  margin-bottom: 16pt;
+  padding: 8pt 12pt;
+  background: #fffbeb;
+  border: 0.5pt solid #e2e8f0;
+  border-radius: 2pt;
+}
+
+.note-label {
+  font-size: 7pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #718096;
+  letter-spacing: 1pt;
+  margin-bottom: 4pt;
+}
+
+.note-content {
+  font-size: 8pt;
+  color: #4a5568;
+  line-height: 1.5;
+}
+
+/* === Bottom: Riepilogo IVA + Totali === */
+.bottom-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20pt;
+  margin-bottom: 20pt;
+}
+
+.riepilogo-iva {
+  flex: 1;
+  max-width: 48%;
+}
+
+.section-title {
+  font-size: 8pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #2c5282;
+  letter-spacing: 0.5pt;
+  margin-bottom: 6pt;
+}
+
+.riepilogo-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.riepilogo-table th {
+  background: #edf2f7;
+  padding: 4pt 8pt;
+  font-size: 7.5pt;
+  font-weight: 600;
+  text-align: left;
+  border-bottom: 1pt solid #cbd5e0;
+}
+
+.riepilogo-table td {
+  padding: 4pt 8pt;
+  font-size: 8.5pt;
+  border-bottom: 0.5pt solid #e2e8f0;
+}
+
+/* === Totali === */
+.totali-box {
+  flex: 0 0 auto;
+  min-width: 220pt;
+}
+
+.totali-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.totali-table td {
+  padding: 4pt 8pt;
+  font-size: 9pt;
+}
+
+.totali-table .label {
+  color: #4a5568;
+  text-align: right;
+  padding-right: 12pt;
+  font-weight: 500;
+}
+
+.totali-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.totale-documento td {
+  border-top: 1pt solid #cbd5e0;
+  font-weight: 600;
+  padding-top: 6pt;
+}
+
+.ritenuta td {
+  color: #c53030;
+  font-size: 8.5pt;
+}
+
+.netto-pagare td {
+  border-top: 2pt solid #2c5282;
+  font-size: 12pt;
+  font-weight: 700;
+  color: #2c5282;
+  padding-top: 8pt;
+}
+
+/* === Footer === */
+.footer {
+  margin-top: 16pt;
+  padding-top: 10pt;
+  border-top: 0.5pt solid #cbd5e0;
+}
+
+.pagamento-section {
+  margin-bottom: 10pt;
+}
+
+.pagamento-section p {
+  font-size: 8.5pt;
+  color: #4a5568;
+}
+
+.diciture-fiscali p {
+  font-size: 7.5pt;
+  color: #718096;
+  font-style: italic;
+  line-height: 1.5;
+  margin-bottom: 2pt;
+}

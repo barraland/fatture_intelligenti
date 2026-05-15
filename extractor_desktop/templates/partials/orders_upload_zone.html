@@ -1,0 +1,25 @@
+{# Dropzone per caricamento CSV. Estratto in partial così l'endpoint import_csv
+   può tornarlo come "reset state" dopo un import riuscito. #}
+<section id="upload-zone-wrap" class="mb-8">
+  <form
+    hx-post="/api/orders/upload-csv"
+    hx-target="#upload-zone-wrap"
+    hx-swap="outerHTML"
+    hx-encoding="multipart/form-data"
+    hx-indicator="#csv-spinner"
+    class="block"
+  >
+    <label
+      for="csv-input"
+      class="dropzone group cursor-pointer flex flex-col items-center justify-center gap-2 border-2 border-dashed border-gray-300 hover:border-blue-500 hover:bg-blue-50/40 rounded-lg p-10 bg-white transition"
+    >
+      <svg class="w-10 h-10 text-gray-400 group-hover:text-blue-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5.586a1 1 0 0 1 .707.293l5.414 5.414a1 1 0 0 1 .293.707V19a2 2 0 0 1-2 2Z"/>
+      </svg>
+      <span class="text-gray-700 font-medium">Carica un file CSV di ordini</span>
+      <span class="text-xs text-gray-400">Vedrai una preview e mapperai le colonne sui campi standard (header + line)</span>
+      <input id="csv-input" name="file" type="file" accept=".csv,text/csv" class="hidden" onchange="this.form.requestSubmit()"/>
+      <span id="csv-spinner" class="htmx-indicator text-sm text-blue-600 mt-2">Lettura CSV in corso...</span>
+    </label>
+  </form>
+</section>

@@ -1,0 +1,37 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Env
+.env
+.venv/
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Data (database e PDF caricati)
+data/*.db
+data/*.db-journal
+data/uploads/
+!data/.gitkeep
+
+# Logs
+*.log
+logs/
+
+# Runtime
+.uvicorn.pid
+
+# OS
+.DS_Store
+Thumbs.db

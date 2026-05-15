@@ -1,0 +1,17 @@
+{# tbody con elenco ordini. Variabili:
+   - orders (list[PurchaseOrder])
+   - billing (dict[po.id → info], opzionale)
+   - oob (bool, opzionale): se True swap-OOB per refresh remote #}
+<tbody id="orders-table-body" class="divide-y divide-gray-100" {% if oob %}hx-swap-oob="true"{% endif %}>
+  {% if not orders %}
+    <tr>
+      <td colspan="9" class="px-4 py-10 text-center text-gray-400">
+        Nessun ordine importato. Carica un CSV nell'area sopra.
+      </td>
+    </tr>
+  {% else %}
+    {% for po in orders %}
+      {% include "partials/order_row.html" %}
+    {% endfor %}
+  {% endif %}
+</tbody>

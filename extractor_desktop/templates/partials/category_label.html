@@ -1,0 +1,28 @@
+{# Etichetta read-only di una categoria. Swappata in/out durante l'editing.
+   Variabili attese: obj (Category) #}
+<div id="cat-label-{{ obj.id }}" class="flex items-baseline gap-2 py-1 group">
+  <span class="font-mono text-xs text-gray-400 w-14 shrink-0">{{ obj.codice }}</span>
+  <span class="font-medium text-gray-900">{{ obj.nome }}</span>
+  {% if obj.descrizione %}
+    <span class="text-xs text-gray-500 truncate" title="{{ obj.descrizione }}">— {{ obj.descrizione }}</span>
+  {% endif %}
+  <span class="ml-auto flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+    <button
+      type="button"
+      class="text-xs text-blue-600 hover:text-blue-800 px-1.5 py-0.5"
+      hx-get="/api/categories/{{ obj.id }}/edit"
+      hx-target="#cat-label-{{ obj.id }}"
+      hx-swap="outerHTML"
+      title="Modifica"
+    >modifica</button>
+    <button
+      type="button"
+      class="text-xs text-red-600 hover:text-red-800 px-1.5 py-0.5"
+      hx-delete="/api/categories/{{ obj.id }}"
+      hx-target="#cat-node-{{ obj.id }}"
+      hx-swap="outerHTML"
+      hx-confirm="Eliminare la categoria [{{ obj.codice }}] {{ obj.nome }}?"
+      title="Elimina"
+    >elimina</button>
+  </span>
+</div>

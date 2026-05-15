@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Ordini di acquisto · FatturaSmart{% endblock %}
+
+{% block content %}
+<header class="mb-6">
+  <h1 class="text-2xl font-semibold text-gray-900">Ordini di acquisto</h1>
+  <p class="text-sm text-gray-500 mt-1">
+    Carica i tuoi ordini da CSV (formato denormalizzato: 1 riga = 1 line item con header ripetuto).
+    Il sistema li userà per fare matching automatico con le fatture passive.
+  </p>
+</header>
+
+{% include "partials/orders_upload_zone.html" %}
+
+{# ============ Filter chips per stato fatturazione ============ #}
+{% include "partials/orders_counters.html" %}
+
+<section class="bg-white border border-gray-200 rounded-lg overflow-hidden mb-4">
+  <div class="px-4 py-3 border-b border-gray-200 bg-gray-50 flex items-center justify-between">
+    <h2 class="text-sm font-semibold text-gray-700 uppercase tracking-wide">Ordini importati</h2>
+    <button
+      class="text-xs text-blue-600 hover:text-blue-800"
+      onclick="location.reload()"
+    >Aggiorna</button>
+  </div>
+  <table class="min-w-full divide-y divide-gray-200 text-sm">
+    <thead class="bg-gray-50 text-gray-600">
+      <tr>
+        <th class="px-4 py-3 text-left font-medium">Numero</th>
+        <th class="px-4 py-3 text-left font-medium">Data</th>
+        <th class="px-4 py-3 text-left font-medium">Fornitore</th>
+        <th class="px-4 py-3 text-left font-medium">P.IVA</th>
+        <th class="px-4 py-3 text-right font-medium">Importo</th>
+        <th class="px-4 py-3 text-center font-medium">Righe</th>
+        <th class="px-4 py-3 text-left font-medium">Stato ordine</th>
+        <th class="px-4 py-3 text-left font-medium">Stato fatturazione</th>
+        <th class="px-4 py-3"></th>
+      </tr>
+    </thead>
+    <tbody id="orders-table-body" class="divide-y divide-gray-100">
+      {% if not orders %}
+        <tr><td colspan="9" class="px-4 py-10 text-center text-gray-400">
+          {% if active == 'all' %}
+            Nessun ordine importato. Carica un CSV nell'area sopra.
+          {% else %}
+            Nessun ordine nel bucket "{{ active }}".
+          {% endif %}
+        </td></tr>
+      {% else %}
+        {% for po in orders %}
+          {% include "partials/order_row.html" %}
+        {% endfor %}
+      {% endif %}
+    </tbody>
+  </table>
+</section>
+
+{# ============ Panel dettaglio PO (caricato via HTMX) ============ #}
+<div id="order-panel" class="mb-8"></div>
+{% endblock %}

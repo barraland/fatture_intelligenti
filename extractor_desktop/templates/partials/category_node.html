@@ -1,0 +1,25 @@
+{# Wrapper ricorsivo di una categoria + figli + bottone "Aggiungi figlio".
+   Variabili attese: node = {"obj": Category, "children": [...]} #}
+<li id="cat-node-{{ node.obj.id }}">
+  {% set obj = node.obj %}
+  {% include "partials/category_label.html" %}
+
+  <ul id="cat-children-{{ node.obj.id }}" class="ml-6 border-l border-gray-200 pl-4 space-y-1 mt-1">
+    {% for child in node.children %}
+      {% set node = child %}
+      {% include "partials/category_node.html" %}
+    {% endfor %}
+  </ul>
+
+  <div class="ml-6 mt-1 mb-2">
+    <button
+      id="add-child-btn-{{ node.obj.id }}"
+      type="button"
+      class="text-xs text-gray-500 hover:text-blue-700"
+      hx-get="/api/categories/new?parent_id={{ node.obj.id }}"
+      hx-target="#cat-children-{{ node.obj.id }}"
+      hx-swap="beforeend"
+      onclick="this.disabled=true; this.style.opacity='0.5'"
+    >+ aggiungi sotto-categoria</button>
+  </div>
+</li>

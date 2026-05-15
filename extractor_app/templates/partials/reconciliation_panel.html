@@ -1,0 +1,222 @@
+{# Side-by-side viewer.
+   Variabili: invoice (Invoice), data (InvoiceData), matches (list), top_match,
+              line_matches_by_pair (dict[(inv_line_id, po_line_id)] = match)
+#}
+{% set m_key = invoice.match_status.value if invoice.match_status.value is defined else invoice.match_status %}
+
+<section class="bg-white border-2 border-blue-300 rounded-lg overflow-hidden shadow-md">
+  <header class="px-4 py-3 bg-blue-50 border-b border-blue-200 flex items-center justify-between">
+    <div>
+      <h2 class="font-semibold text-gray-900">
+        Riconciliazione fattura #{{ invoice.id }} —
+        <a href="/invoice/{{ invoice.id }}" class="text-blue-700 hover:text-blue-900 underline">apri scheda</a>
+      </h2>
+      <p class="text-xs text-gray-600">
+        Status: <strong>{{ m_key }}</strong>
+        {% if invoice.match_marked_na_at %} · N/A dal {{ invoice.match_marked_na_at.strftime('%d/%m/%Y') }}{% endif %}
+      </p>
+    </div>
+    <button
+      type="button"
+      onclick="document.getElementById('reconciliation-panel').innerHTML=''"
+      class="text-gray-500 hover:text-gray-800 text-xl leading-none"
+      title="Chiudi pannello"
+    >&times;</button>
+  </header>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 p-4">
+
+    {# ============ SINISTRA: FATTURA ============ #}
+    <div class="border border-gray-200 rounded-lg p-4">
+      <h3 class="text-xs uppercase font-semibold text-gray-600 mb-3 tracking-wide">Dati fattura</h3>
+      {% if data %}
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1.5 text-sm mb-4">
+          <dt class="text-gray-500">Numero</dt><dd class="font-medium text-gray-900">{{ data.numero }}</dd>
+          <dt class="text-gray-500">Data emissione</dt><dd>{{ data.data_emissione.strftime('%d/%m/%Y') }}</dd>
+          <dt class="text-gray-500">Emittente</dt><dd class="font-medium">{{ data.emittente_ragione_sociale }}</dd>
+          <dt class="text-gray-500">P.IVA emittente</dt><dd class="font-mono text-xs">{{ data.emittente_partita_iva or '—' }}</dd>
+          <dt class="text-gray-500">Imponibile</dt><dd class="tabular-nums">{{ data.totale_imponibile }} €</dd>
+          <dt class="text-gray-500">Totale documento</dt><dd class="tabular-nums font-medium">{{ data.totale_documento }} €</dd>
+          <dt class="text-gray-500">Netto a pagare</dt><dd class="tabular-nums">{{ data.netto_a_pagare }} €</dd>
+          {% if data.riferimento_ordine %}
+            <dt class="text-gray-500">Rif. ordine (LLM)</dt><dd class="text-blue-700 font-mono">{{ data.riferimento_ordine }}</dd>
+          {% endif %}
+        </dl>
+      {% endif %}
+
+      <h4 class="text-[11px] uppercase font-semibold text-gray-500 mt-3 mb-2 tracking-wide">Righe fattura ({{ invoice.lines|length }})</h4>
+      <div class="overflow-x-auto">
+        <table class="min-w-full text-xs">
+          <thead class="text-gray-500">
+            <tr>
+              <th class="text-left py-1 pr-2">#</th>
+              <th class="text-left py-1 pr-2">Descrizione</th>
+              <th class="text-right py-1 pr-2">Qta</th>
+              <th class="text-right py-1 pr-2">Prezzo</th>
+              <th class="text-right py-1">Imp.</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100">
+            {% for line in invoice.lines %}
+              <tr>
+                <td class="py-1.5 pr-2 text-gray-400">{{ line.riga_numero }}</td>
+                <td class="py-1.5 pr-2">
+                  <div class="font-medium text-gray-800">{{ line.titolo }}</div>
+                </td>
+                <td class="py-1.5 pr-2 text-right tabular-nums">{{ line.quantita }}</td>
+                <td class="py-1.5 pr-2 text-right tabular-nums">{{ line.prezzo_unitario }}</td>
+                <td class="py-1.5 text-right tabular-nums font-medium">{{ line.importo_imponibile }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    {# ============ DESTRA: CANDIDATI ============ #}
+    <div class="border border-gray-200 rounded-lg p-4">
+      <h3 class="text-xs uppercase font-semibold text-gray-600 mb-3 tracking-wide">Candidati ordini ({{ matches|length }})</h3>
+
+      {% if m_key == 'na' %}
+        <div class="bg-gray-100 border border-gray-200 rounded p-3 text-sm text-gray-700 mb-3">
+          Questa fattura è marcata come <strong>N/A</strong>: non si attende un ordine d'acquisto (es. utenza, fattura ricorrente).
+          <button type="button"
+                  hx-post="/api/reconcile/invoice/{{ invoice.id }}/unmark-na"
+                  hx-target="#reconciliation-panel"
+                  hx-swap="innerHTML"
+                  class="mt-2 inline-block text-xs px-2 py-1 bg-white border border-gray-300 rounded hover:bg-gray-50">
+            Rimuovi flag N/A e riconcilia
+          </button>
+        </div>
+      {% endif %}
+
+      {% if not matches %}
+        <p class="text-sm text-gray-400 italic mb-4">Nessun candidato trovato. Cerca manualmente sotto.</p>
+      {% else %}
+        {% for match in matches %}
+          {% set mt = match.match_status.value if match.match_status.value is defined else match.match_status %}
+          {% set is_top = (match == top_match) %}
+          {% set type_chip = {
+            'auto_certain':  ('bg-green-100 text-green-800', 'Auto · certo'),
+            'auto_probable': ('bg-yellow-100 text-yellow-800', 'Auto · probabile'),
+            'auto_partial':  ('bg-orange-100 text-orange-800', 'Auto · parziale'),
+            'manual':        ('bg-blue-100 text-blue-800', 'Manuale'),
+            'rejected':      ('bg-gray-200 text-gray-600', 'Rifiutato'),
+          } %}
+          {% set chip_cls, chip_label = type_chip.get(mt, ('bg-gray-100', mt)) %}
+
+          <div class="mb-3 border {{ 'border-blue-400 bg-blue-50/30' if is_top else 'border-gray-200' }} rounded-lg p-3">
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <div>
+                <div class="font-medium text-gray-900">
+                  {{ match.purchase_order.numero_ordine }}
+                  {% if match.confirmed_by_user %}
+                    <span class="text-xs ml-1 text-green-700">✓ confermato</span>
+                  {% endif %}
+                </div>
+                <div class="text-xs text-gray-500">
+                  {{ match.purchase_order.fornitore_ragione_sociale }} ·
+                  {{ match.purchase_order.data_ordine.strftime('%d/%m/%Y') }} ·
+                  {{ match.purchase_order.lines|length }} righe ·
+                  Totale PO: {{ '{:,.2f}'.format(match.purchase_order.importo_totale)|replace(',', 'X')|replace('.', ',')|replace('X', '.') }} €
+                </div>
+              </div>
+              <div class="text-right">
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium {{ chip_cls }}">{{ chip_label }}</span>
+                <div class="text-sm font-semibold mt-1 tabular-nums">{{ match.score }}%</div>
+                <div class="text-[10px] text-gray-500">imp. match {{ match.importo_match }} €</div>
+              </div>
+            </div>
+
+            {% if is_top and match.purchase_order.lines %}
+              {# Line-level matches per il top match #}
+              <details class="mt-2" {% if line_matches_by_pair %}open{% endif %}>
+                <summary class="text-[11px] text-gray-600 cursor-pointer hover:text-gray-900">
+                  Match riga ↔ riga ({{ match.purchase_order.lines|length }} righe PO)
+                </summary>
+                <table class="min-w-full text-[11px] mt-2">
+                  <thead class="text-gray-500">
+                    <tr>
+                      <th class="text-left py-1 pr-2">Riga fattura</th>
+                      <th class="text-left py-1 pr-2">Riga PO</th>
+                      <th class="text-right py-1">Score</th>
+                      <th class="text-right py-1">Tipo</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-gray-100">
+                    {% for inv_line in invoice.lines %}
+                      {% set lm = None %}
+                      {% for po_line in match.purchase_order.lines %}
+                        {% set candidate_lm = line_matches_by_pair.get((inv_line.id, po_line.id)) %}
+                        {% if candidate_lm %}{% set lm = candidate_lm %}{% endif %}
+                      {% endfor %}
+                      <tr>
+                        <td class="py-1 pr-2"><span class="text-gray-400">#{{ inv_line.riga_numero }}</span> {{ inv_line.titolo[:35] }}</td>
+                        {% if lm %}
+                          <td class="py-1 pr-2"><span class="text-gray-400">#{{ lm.purchase_order_line.riga_numero }}</span> {{ lm.purchase_order_line.descrizione[:35] }}</td>
+                          <td class="py-1 text-right tabular-nums">{{ lm.score }}</td>
+                          <td class="py-1 text-right text-gray-500">{{ lm.match_type.value if lm.match_type.value is defined else lm.match_type }}</td>
+                        {% else %}
+                          <td class="py-1 pr-2 text-gray-400 italic">— nessun match —</td>
+                          <td class="py-1 text-right text-gray-400">—</td>
+                          <td class="py-1 text-right text-gray-400">—</td>
+                        {% endif %}
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </details>
+            {% endif %}
+
+            {# Azioni per match #}
+            <div class="flex items-center gap-2 mt-2 pt-2 border-t border-gray-200">
+              {% if not match.confirmed_by_user %}
+                <button type="button"
+                        hx-post="/api/reconcile/match/{{ match.id }}/confirm"
+                        hx-target="#reconciliation-panel"
+                        hx-swap="innerHTML"
+                        class="text-xs px-2 py-1 bg-green-600 text-white rounded hover:bg-green-700"
+                  >✓ Conferma questo match</button>
+              {% endif %}
+              <button type="button"
+                      hx-post="/api/reconcile/match/{{ match.id }}/reject"
+                      hx-target="#reconciliation-panel"
+                      hx-swap="innerHTML"
+                      hx-confirm="Rifiuti questo match?"
+                      class="text-xs px-2 py-1 border border-gray-300 rounded hover:bg-gray-50 text-gray-700"
+                >✗ Rifiuta</button>
+            </div>
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      {# ============ Azioni globali invoice ============ #}
+      <div class="mt-4 pt-3 border-t border-gray-200 space-y-3">
+        {% if m_key != 'na' %}
+          <button type="button"
+                  hx-post="/api/reconcile/invoice/{{ invoice.id }}/mark-na"
+                  hx-target="#reconciliation-panel"
+                  hx-swap="innerHTML"
+                  hx-confirm="Marcare questa fattura come 'non applicabile'? Verranno rimossi i match automatici."
+                  class="w-full text-xs px-3 py-1.5 border border-gray-300 rounded text-gray-700 hover:bg-gray-50"
+            >Marca come N/A (es. utenza, ricorrente)</button>
+        {% endif %}
+
+        {# ============ Ricerca manuale PO ============ #}
+        <div class="border border-gray-200 rounded p-2">
+          <label class="text-[11px] uppercase font-medium text-gray-600 block mb-1">Cerca manualmente un altro ordine</label>
+          <input type="search"
+                 name="q"
+                 placeholder="Numero, fornitore, P.IVA..."
+                 hx-get="/api/reconcile/search?invoice_id={{ invoice.id }}"
+                 hx-trigger="input changed delay:300ms"
+                 hx-target="#po-search-results"
+                 hx-swap="innerHTML"
+                 class="w-full px-2 py-1 border border-gray-300 rounded text-sm focus:outline-none focus:border-blue-500"/>
+          <div id="po-search-results" class="mt-2"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>

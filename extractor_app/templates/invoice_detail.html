@@ -1,0 +1,336 @@
+{% extends "base.html" %}
+{% block title %}{{ invoice.filename }} · FatturaSmart{% endblock %}
+
+{#======================== MACRO CAMPI EDITABILI ========================#}
+
+{% macro _ring(confidence) -%}
+{%- if confidence is not none and confidence < 0.5 -%}ring-2 ring-red-300 bg-red-50/40
+{%- elif confidence is not none and confidence < 0.8 -%}ring-2 ring-yellow-300 bg-yellow-50/40
+{%- endif -%}
+{%- endmacro %}
+
+{% macro _conf_chip(confidence) -%}
+{%- if confidence is not none and confidence < 0.8 -%}
+<span class="text-[10px] font-medium {% if confidence < 0.5 %}text-red-600{% else %}text-yellow-700{% endif %}"
+      title="confidence {{ confidence }}">
+  ({{ (confidence * 100)|round|int }}%)
+</span>
+{%- endif -%}
+{%- endmacro %}
+
+{% macro field(label, name, value, type='text', confidence=None) -%}
+{% set ring = _ring(confidence) %}
+{% set formatted_value = '' %}
+{% if value is not none %}
+  {% if value.__class__.__name__ == 'date' %}{% set formatted_value = value.isoformat() %}
+  {% else %}{% set formatted_value = value %}
+  {% endif %}
+{% endif %}
+<div>
+  <label class="text-xs font-medium text-gray-600 flex items-center gap-1.5 mb-1">
+    <span>{{ label }}</span>
+    {{ _conf_chip(confidence) }}
+  </label>
+  <input
+    type="{{ type }}"
+    name="{{ name }}"
+    value="{{ formatted_value }}"
+    hx-patch="/api/invoices/{{ invoice.id }}/data"
+    hx-trigger="blur changed delay:200ms, keydown[key=='Enter'] from:this"
+    hx-swap="none"
+    hx-on::after-request="if(event.detail.successful){this.classList.add('saved-flash');setTimeout(()=>this.classList.remove('saved-flash'),900)}"
+    class="w-full px-2 py-1.5 border border-gray-200 rounded text-sm focus:outline-none focus:border-blue-500 transition-colors {{ ring }}"
+  />
+</div>
+{%- endmacro %}
+
+{% macro textarea(label, name, value, rows=3) -%}
+<div>
+  <label class="text-xs font-medium text-gray-600 mb-1 block">{{ label }}</label>
+  <textarea
+    name="{{ name }}"
+    rows="{{ rows }}"
+    hx-patch="/api/invoices/{{ invoice.id }}/data"
+    hx-trigger="blur changed delay:200ms"
+    hx-swap="none"
+    hx-on::after-request="if(event.detail.successful){this.classList.add('saved-flash');setTimeout(()=>this.classList.remove('saved-flash'),900)}"
+    class="w-full px-2 py-1.5 border border-gray-200 rounded text-sm focus:outline-none focus:border-blue-500 transition-colors"
+  >{{ value or '' }}</textarea>
+</div>
+{%- endmacro %}
+
+{% macro bool_field(label, name, value) -%}
+<div>
+  <label class="text-xs font-medium text-gray-600 mb-1 block">{{ label }}</label>
+  <select
+    name="{{ name }}"
+    hx-patch="/api/invoices/{{ invoice.id }}/data"
+    hx-trigger="change"
+    hx-swap="none"
+    hx-on::after-request="if(event.detail.successful){this.classList.add('saved-flash');setTimeout(()=>this.classList.remove('saved-flash'),900)}"
+    class="w-full px-2 py-1.5 border border-gray-200 rounded text-sm bg-white"
+  >
+    <option value="false" {% if not value %}selected{% endif %}>No</option>
+    <option value="true"  {% if value %}selected{% endif %}>Sì</option>
+  </select>
+</div>
+{%- endmacro %}
+
+{% macro section(title, count=None, open=true) -%}
+<details {% if open %}open{% endif %} class="bg-white border border-gray-200 rounded-lg">
+  <summary class="px-4 py-3 font-medium text-gray-800 cursor-pointer hover:bg-gray-50 rounded-lg flex items-center justify-between">
+    <span>{{ title }}</span>
+    {% if count is not none %}<span class="text-xs text-gray-400 font-normal">{{ count }}</span>{% endif %}
+  </summary>
+  <div class="px-4 pb-4 pt-1">{{ caller() }}</div>
+</details>
+{%- endmacro %}
+
+
+{#======================== PAGE ========================#}
+
+{% block content %}
+<div class="flex items-center justify-between mb-4">
+  <div>
+    <a href="/" class="text-sm text-blue-600 hover:text-blue-800">← Indietro</a>
+    <h1 class="text-xl font-semibold text-gray-900 mt-1 truncate max-w-2xl" title="{{ invoice.filename }}">
+      {{ invoice.filename }}
+    </h1>
+    <p class="text-xs text-gray-500">
+      Caricata {{ invoice.uploaded_at.strftime('%d/%m/%Y %H:%M') }}
+      {% if invoice.extracted_at %} · Estratta {{ invoice.extracted_at.strftime('%d/%m/%Y %H:%M') }}{% endif %}
+    </p>
+  </div>
+  <div class="flex items-center gap-2">
+    {% set status_map = {
+      'uploaded': ('bg-gray-100 text-gray-700', 'In coda'),
+      'processing': ('bg-blue-100 text-blue-800', 'Elaborazione...'),
+      'extracted': ('bg-green-100 text-green-800', 'Estratta'),
+      'error': ('bg-red-100 text-red-800', 'Errore'),
+    } %}
+    {% set status_key = invoice.processing_status.value if invoice.processing_status.value is defined else invoice.processing_status %}
+    {% set badge_class, badge_label = status_map.get(status_key, ('bg-gray-100', status_key)) %}
+    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium {{ badge_class }}">{{ badge_label }}</span>
+
+    <button
+      hx-post="/api/invoices/{{ invoice.id }}/reprocess"
+      hx-swap="none"
+      class="text-sm px-3 py-1.5 border border-gray-300 rounded hover:bg-gray-50 transition-colors"
+      title="Rilancia l'estrazione LLM"
+    >Riprocessa</button>
+    {% if data and lines %}
+    <button
+      hx-post="/api/invoices/{{ invoice.id }}/classify"
+      hx-swap="none"
+      hx-on::after-request="if(event.detail.successful){document.getElementById('classify-banner').classList.remove('hidden');this.disabled=true;this.classList.add('opacity-50');setTimeout(()=>location.reload(),25000)}"
+      class="text-sm px-3 py-1.5 border border-blue-500 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors"
+      title="Assegna una categoria del piano dei conti a ogni riga"
+    >Classifica righe</button>
+    {% else %}
+    <button
+      class="text-sm px-3 py-1.5 border border-gray-200 rounded text-gray-400 cursor-not-allowed"
+      disabled
+      title="La fattura deve prima essere estratta"
+    >Classifica righe</button>
+    {% endif %}
+    {% if data %}
+    <form method="get" action="/api/export/excel" class="inline">
+      <input type="hidden" name="invoice_id" value="{{ invoice.id }}"/>
+      <button
+        type="submit"
+        class="text-sm px-3 py-1.5 border border-gray-300 rounded hover:bg-gray-50 transition-colors"
+        title="Scarica un Excel con i dati di questa fattura"
+      >Esporta Excel</button>
+    </form>
+    {% else %}
+    <button class="text-sm px-3 py-1.5 border border-gray-200 rounded text-gray-400 cursor-not-allowed" disabled
+            title="La fattura deve essere estratta prima">Esporta Excel</button>
+    {% endif %}
+  </div>
+</div>
+
+{% if status_key == 'error' and invoice.error_message %}
+<div class="mb-4 bg-red-50 border border-red-200 text-red-800 rounded-lg p-3 text-sm">
+  <strong>Errore estrazione:</strong> {{ invoice.error_message }}
+</div>
+{% endif %}
+
+<div id="classify-banner" class="hidden mb-4 bg-blue-50 border border-blue-200 text-blue-800 rounded-lg p-3 text-sm flex items-center gap-3">
+  <svg class="animate-spin w-4 h-4" viewBox="0 0 24 24" fill="none">
+    <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" stroke-dasharray="60" stroke-dashoffset="40"></circle>
+  </svg>
+  <span>Classificazione in corso... la pagina si ricarica automaticamente tra circa 25 secondi.</span>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-4" style="height: calc(100vh - 220px);">
+  {#-------- LEFT: PDF preview --------#}
+  <div class="bg-white border border-gray-200 rounded-lg overflow-hidden">
+    <embed
+      src="/api/invoices/{{ invoice.id }}/pdf"
+      type="application/pdf"
+      class="w-full h-full"
+    />
+  </div>
+
+  {#-------- RIGHT: form --------#}
+  <div class="overflow-y-auto pr-1 space-y-3">
+    {% if not data %}
+      <div class="bg-white border border-gray-200 rounded-lg p-6 text-center text-gray-500">
+        {% if status_key in ('uploaded', 'processing') %}
+          <p>Estrazione in corso...</p>
+          <p class="text-xs text-gray-400 mt-1">La pagina si aggiorna automaticamente quando finisce.</p>
+          <script>setTimeout(() => location.reload(), 3000)</script>
+        {% else %}
+          <p>Nessun dato estratto.</p>
+          <p class="text-xs mt-2">Clicca "Riprocessa" per ritentare.</p>
+        {% endif %}
+      </div>
+    {% else %}
+
+    {%- call section("Documento") %}
+      <div class="grid grid-cols-2 gap-3">
+        {{ field('Tipo documento', 'tipo_documento', data.tipo_documento) }}
+        {{ field('Numero', 'numero', data.numero, confidence=confidence.get('documento_numero')) }}
+        {{ field('Data emissione', 'data_emissione', data.data_emissione, type='date', confidence=confidence.get('documento_data')) }}
+      </div>
+      <p class="text-[11px] text-gray-400 mt-3">Le scadenze di pagamento sono nella sezione dedicata sotto agli "Importi".</p>
+    {% endcall %}
+
+    {%- call section("Emittente") %}
+      <div class="space-y-3">
+        {{ field('Ragione sociale', 'emittente_ragione_sociale', data.emittente_ragione_sociale) }}
+        <div class="grid grid-cols-2 gap-3">
+          {{ field('P. IVA', 'emittente_partita_iva', data.emittente_partita_iva, confidence=confidence.get('emittente_partita_iva')) }}
+          {{ field('Codice fiscale', 'emittente_codice_fiscale', data.emittente_codice_fiscale) }}
+        </div>
+        {{ textarea('Indirizzo', 'emittente_indirizzo', data.emittente_indirizzo, rows=2) }}
+      </div>
+    {% endcall %}
+
+    {%- call section("Destinatario") %}
+      <div class="space-y-3">
+        {{ field('Ragione sociale', 'destinatario_ragione_sociale', data.destinatario_ragione_sociale) }}
+        <div class="grid grid-cols-2 gap-3">
+          {{ field('P. IVA', 'destinatario_partita_iva', data.destinatario_partita_iva, confidence=confidence.get('destinatario_partita_iva')) }}
+          {{ field('Codice fiscale', 'destinatario_codice_fiscale', data.destinatario_codice_fiscale) }}
+        </div>
+        {{ textarea('Indirizzo', 'destinatario_indirizzo', data.destinatario_indirizzo, rows=2) }}
+      </div>
+    {% endcall %}
+
+    {%- call section("Importi") %}
+      <div class="grid grid-cols-2 gap-3">
+        {{ field('Imponibile', 'totale_imponibile', data.totale_imponibile) }}
+        {{ field('IVA', 'totale_iva', data.totale_iva) }}
+        {{ field('Totale documento', 'totale_documento', data.totale_documento, confidence=confidence.get('totale_documento')) }}
+        {{ field('Ritenuta acconto', 'ritenuta_acconto_importo', data.ritenuta_acconto_importo) }}
+        {{ field('Bollo', 'bollo_importo', data.bollo_importo) }}
+        {{ field('Netto a pagare', 'netto_a_pagare', data.netto_a_pagare) }}
+      </div>
+    {% endcall %}
+
+    {# ---- Scadenze: sezione dedicata (1-N per fattura, NON per riga) ---- #}
+    {% include "partials/deadlines_section.html" %}
+
+    {%- call section("Pagamento") %}
+      <div class="grid grid-cols-2 gap-3">
+        {{ field('Modalità', 'modalita_pagamento_tipo', data.modalita_pagamento_tipo) }}
+        {{ field('IBAN', 'modalita_pagamento_iban', data.modalita_pagamento_iban) }}
+      </div>
+      <div class="mt-3">
+        {{ textarea('Causale', 'modalita_pagamento_causale', data.modalita_pagamento_causale, rows=2) }}
+      </div>
+    {% endcall %}
+
+    {%- call section("Regimi fiscali", open=false) %}
+      <div class="grid grid-cols-3 gap-3">
+        {{ bool_field('Split payment', 'split_payment', data.split_payment) }}
+        {{ bool_field('Reverse charge', 'reverse_charge', data.reverse_charge) }}
+        {{ bool_field('Regime forfettario', 'regime_forfettario', data.regime_forfettario) }}
+      </div>
+    {% endcall %}
+
+    {%- call section("Note", open=false) %}
+      {{ textarea('Note', 'note', data.note, rows=3) }}
+    {% endcall %}
+
+    {%- call section("Righe", count=(lines|length), open=true) %}
+      {% if not lines %}
+        <p class="text-sm text-gray-400">Nessuna riga.</p>
+      {% else %}
+        <div class="overflow-x-auto">
+          <table class="min-w-full text-xs">
+            <thead class="text-gray-500">
+              <tr>
+                <th class="text-left py-1 pr-2">#</th>
+                <th class="text-left py-1 pr-2">Descrizione</th>
+                <th class="text-right py-1 pr-2">Qta</th>
+                <th class="text-right py-1 pr-2">Prezzo</th>
+                <th class="text-right py-1 pr-2">IVA%</th>
+                <th class="text-right py-1 pr-2">Imponibile</th>
+                <th class="text-left py-1 pl-3">Categoria</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+              {% for line in lines %}
+              {% set assigned = cat_by_id.get(line.categoria_id) if line.categoria_id else None %}
+              <tr>
+                <td class="py-2 pr-2 text-gray-400 align-top">{{ line.riga_numero }}</td>
+                <td class="py-2 pr-2 align-top">
+                  <div class="font-medium text-gray-800">{{ line.titolo }}</div>
+                  {% if line.descrizione %}
+                  <div class="text-gray-500 text-[11px] mt-0.5">{{ line.descrizione[:120] }}{% if line.descrizione|length > 120 %}…{% endif %}</div>
+                  {% endif %}
+                </td>
+                <td class="py-2 pr-2 text-right tabular-nums align-top">{{ line.quantita }} {{ line.unita_misura or '' }}</td>
+                <td class="py-2 pr-2 text-right tabular-nums align-top">{{ line.prezzo_unitario }}</td>
+                <td class="py-2 pr-2 text-right tabular-nums align-top">{{ line.aliquota_iva }}</td>
+                <td class="py-2 pr-2 text-right tabular-nums font-medium align-top">{{ line.importo_imponibile }}</td>
+                <td class="py-2 pl-3 align-top min-w-[260px]">
+                  <div class="flex items-center gap-2">
+                    <select
+                      name="categoria_codice"
+                      hx-patch="/api/invoices/{{ invoice.id }}/lines/{{ line.id }}/category"
+                      hx-trigger="change"
+                      hx-swap="none"
+                      hx-on::after-request="if(event.detail.successful){this.classList.add('saved-flash');setTimeout(()=>this.classList.remove('saved-flash'),900)}"
+                      class="flex-1 px-1.5 py-1 border border-gray-200 rounded text-xs focus:outline-none focus:border-blue-500 bg-white"
+                    >
+                      <option value="">— Nessuna —</option>
+                      {% for cat in leaf_categories %}
+                        <option value="{{ cat.codice }}" {% if line.categoria_id == cat.id %}selected{% endif %}>
+                          {{ cat.codice }} · {{ cat.nome }}
+                        </option>
+                      {% endfor %}
+                    </select>
+                    {% if line.categoria_confidence is not none %}
+                      {% set c = line.categoria_confidence|float %}
+                      {% if c >= 0.8 %}{% set chip = 'bg-green-100 text-green-800' %}
+                      {% elif c >= 0.6 %}{% set chip = 'bg-yellow-100 text-yellow-800' %}
+                      {% else %}{% set chip = 'bg-red-100 text-red-800' %}
+                      {% endif %}
+                      <span
+                        class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium whitespace-nowrap {{ chip }}"
+                        title="{{ line.categoria_motivazione or '' }}"
+                      >{{ (c * 100)|round|int }}%</span>
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% set classified = lines|selectattr('categoria_id')|list|length %}
+        <p class="text-[11px] text-gray-400 mt-2">
+          {{ classified }} / {{ lines|length }} righe classificate.
+          Clicca "Classifica righe" per usare l'LLM, oppure modifica manualmente con il menu a tendina.
+          La percentuale è la confidence del modello (hover per vedere la motivazione).
+        </p>
+      {% endif %}
+    {% endcall %}
+
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

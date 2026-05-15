@@ -1,0 +1,35 @@
+{# Risultati ricerca PO per override manuale.
+   Variabili: results (list[PurchaseOrder]), q (str), invoice_id (int) #}
+{% if not q or q|length < 2 %}
+  <p class="text-[11px] text-gray-400 italic">Digita almeno 2 caratteri per cercare.</p>
+{% elif not results %}
+  <p class="text-[11px] text-gray-500">Nessun ordine trovato per "{{ q }}".</p>
+{% else %}
+  <ul class="divide-y divide-gray-100 max-h-60 overflow-y-auto">
+    {% for po in results %}
+    <li class="py-2 flex items-center justify-between gap-3">
+      <div class="text-xs flex-1 min-w-0">
+        <div class="font-medium text-gray-900 truncate">
+          {{ po.numero_ordine }} <span class="text-gray-400 font-normal">· {{ po.data_ordine.strftime('%d/%m/%Y') }}</span>
+        </div>
+        <div class="text-gray-500 truncate">
+          {{ po.fornitore_ragione_sociale }}
+          {% if po.fornitore_piva %} · <span class="font-mono">{{ po.fornitore_piva }}</span>{% endif %}
+        </div>
+        <div class="text-gray-400 text-[10px]">
+          {{ po.lines|length }} righe · totale {{ '{:,.2f}'.format(po.importo_totale)|replace(',', 'X')|replace('.', ',')|replace('X', '.') }} €
+        </div>
+      </div>
+      <button type="button"
+              hx-post="/api/reconcile/invoice/{{ invoice_id }}/manual-match"
+              hx-vals='{"purchase_order_id": "{{ po.id }}"}'
+              hx-target="#reconciliation-panel"
+              hx-swap="innerHTML"
+              hx-confirm="Confermi il match manuale tra questa fattura e l'ordine {{ po.numero_ordine }}?"
+              class="text-xs px-2 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 whitespace-nowrap">
+        Scegli
+      </button>
+    </li>
+    {% endfor %}
+  </ul>
+{% endif %}

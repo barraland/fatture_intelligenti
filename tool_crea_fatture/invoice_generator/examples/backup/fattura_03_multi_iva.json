@@ -1,0 +1,72 @@
+{
+  "emittente": {
+    "ragione_sociale": "Alimentari Rossi S.n.c. di Rossi G. & C.",
+    "partita_iva": "03456789019",
+    "codice_fiscale": "03456789019",
+    "indirizzo": {
+      "via": "Via Emilia Ovest 256",
+      "cap": "43122",
+      "citta": "Parma",
+      "provincia": "PR"
+    },
+    "email": "info@alimentarirossi.it",
+    "telefono": "+39 0521 234567",
+    "pec": "alimentarirossi@pec.it",
+    "iban": "IT35S0300212900000000123456",
+    "regime_fiscale": "ordinario"
+  },
+  "destinatario": {
+    "ragione_sociale": "Ristorante Bella Napoli di Esposito Antonio",
+    "partita_iva": "05432198769",
+    "codice_fiscale": "SPSNTN75C12F839L",
+    "indirizzo": {
+      "via": "Piazza Garibaldi 12",
+      "cap": "43121",
+      "citta": "Parma",
+      "provincia": "PR"
+    },
+    "email": "bellanapoli@email.it",
+    "codice_destinatario_sdi": "0000000",
+    "pec": "bellanapoli@pec.it",
+    "regime_fiscale": "ordinario"
+  },
+  "tipo_documento": "fattura",
+  "numero": "2025-00189",
+  "data_emissione": "2025-04-10",
+  "data_scadenza": "2025-05-10",
+  "righe": [
+    {
+      "codice_articolo": "ALI-1001",
+      "titolo": "Pane fresco artigianale",
+      "descrizione": "Pane di grano duro pugliese, pezzature da 1kg",
+      "unita_misura": "kg",
+      "quantita": "25",
+      "prezzo_unitario": "3.80",
+      "aliquota_iva": "4"
+    },
+    {
+      "codice_articolo": "ALI-2045",
+      "titolo": "Olio extravergine d'oliva DOP",
+      "descrizione": "Olio EVO monocultivar Coratina, annata 2024, latte da 5L",
+      "unita_misura": "lt",
+      "quantita": "30",
+      "prezzo_unitario": "12.50",
+      "sconto_percentuale": "5",
+      "aliquota_iva": "10"
+    },
+    {
+      "codice_articolo": "ALI-3012",
+      "titolo": "Vino Barolo DOCG 2019",
+      "descrizione": "Barolo DOCG Serralunga d'Alba, cantine Marchetti, cartone 6 bottiglie",
+      "unita_misura": "ct",
+      "quantita": "4",
+      "prezzo_unitario": "145.00",
+      "aliquota_iva": "22"
+    }
+  ],
+  "note": "Consegna effettuata il 10/04/2025 presso il ristorante.\nMerce verificata e accettata dal cliente.",
+  "pagamento": {
+    "modalita": "bonifico",
+    "causale": "Fatt. 2025-00189 Alimentari Rossi"
+  }
+}

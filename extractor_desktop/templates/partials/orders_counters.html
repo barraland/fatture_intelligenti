@@ -1,0 +1,19 @@
+{# Counter chips per stato fatturazione. Variabili: counts (dict), active (str). #}
+{% set chips = [
+  ("all", "Tutto", "bg-gray-100 text-gray-700 border-gray-300", "bg-gray-700 text-white"),
+  ("non_fatturato", "Non fatturati", "bg-red-50 text-red-700 border-red-200", "bg-red-600 text-white"),
+  ("parziale", "Parzialmente fatturati", "bg-yellow-50 text-yellow-700 border-yellow-200", "bg-yellow-600 text-white"),
+  ("completo", "Completamente fatturati", "bg-green-50 text-green-700 border-green-200", "bg-green-600 text-white"),
+  ("sovra_fatturato", "Sovra-fatturati", "bg-orange-100 text-orange-800 border-orange-300", "bg-orange-700 text-white"),
+] %}
+<div class="flex items-center gap-2 mb-4 flex-wrap">
+  {% for key, label, base_cls, active_cls in chips %}
+    {% set count = counts.get(key, 0) %}
+    <a href="/orders?bucket={{ key }}"
+       class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium border transition
+              {% if active == key %}{{ active_cls }} border-transparent{% else %}{{ base_cls }} hover:opacity-80{% endif %}">
+      <span>{{ label }}</span>
+      <span class="font-bold tabular-nums">{{ count }}</span>
+    </a>
+  {% endfor %}
+</div>

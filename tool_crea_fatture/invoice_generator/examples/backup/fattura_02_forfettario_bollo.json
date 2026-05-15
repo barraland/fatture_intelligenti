@@ -1,0 +1,55 @@
+{
+  "emittente": {
+    "ragione_sociale": "Laura Verdi - Graphic Designer",
+    "partita_iva": "15876320159",
+    "codice_fiscale": "VRDLRA85M41F205X",
+    "indirizzo": {
+      "via": "Corso Buenos Aires 45",
+      "cap": "20124",
+      "citta": "Milano",
+      "provincia": "MI"
+    },
+    "email": "laura@lauraverdi.design",
+    "telefono": "+39 02 3456789",
+    "pec": "lauraverdi@pec.it",
+    "iban": "IT33D0300203280000000123456",
+    "regime_fiscale": "forfettario"
+  },
+  "destinatario": {
+    "ragione_sociale": "Digital Solutions S.p.A.",
+    "partita_iva": "09876543217",
+    "codice_fiscale": "09876543217",
+    "indirizzo": {
+      "via": "Via Torino 78",
+      "cap": "20123",
+      "citta": "Milano",
+      "provincia": "MI"
+    },
+    "email": "fatture@digitalsolutions.it",
+    "codice_destinatario_sdi": "W7YVJK9",
+    "pec": "digitalsolutions@pec.it",
+    "regime_fiscale": "ordinario"
+  },
+  "tipo_documento": "fattura",
+  "numero": "7/2025",
+  "data_emissione": "2025-02-28",
+  "data_scadenza": "2025-03-30",
+  "righe": [
+    {
+      "titolo": "Progettazione brand identity",
+      "descrizione": "Realizzazione logo, palette colori, font selection e brand guidelines per progetto 'NovaTech' - 3 proposte creative + revisioni",
+      "unita_misura": "corpo",
+      "quantita": "1",
+      "prezzo_unitario": "2500.00",
+      "aliquota_iva": "0"
+    }
+  ],
+  "bollo": {
+    "importo": "2.00"
+  },
+  "note": "Compenso non soggetto a IVA né a ritenuta d'acconto ai sensi dell'art. 1, commi 54-89, Legge n. 190/2014.\nImposta di bollo da € 2,00 assolta sull'originale per importi superiori a € 77,47.",
+  "pagamento": {
+    "modalita": "bonifico",
+    "causale": "Fattura 7/2025 - Laura Verdi"
+  }
+}

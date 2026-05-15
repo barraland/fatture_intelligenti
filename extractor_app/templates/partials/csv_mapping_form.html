@@ -1,0 +1,123 @@
+{# Form di mapping CSV → campi PO standard (formato DENORMALIZZATO).
+   Sezioni distinte: HEADER (1 valore/ordine) + LINE (1 valore/riga).
+   Variabili: uid, filename, headers, sample, encoding, delimiter,
+              header_fields, line_fields, auto_mapping, auto_template_name. #}
+<section id="upload-zone-wrap" class="mb-8 bg-white border border-gray-200 rounded-lg overflow-hidden">
+  <div class="px-4 py-3 border-b border-gray-200 bg-gray-50 flex items-center justify-between">
+    <div>
+      <h3 class="font-medium text-gray-800">{{ filename }}</h3>
+      <p class="text-xs text-gray-500 mt-0.5">
+        Encoding rilevato: <code class="font-mono">{{ encoding }}</code> ·
+        delimitatore: <code class="font-mono">{{ delimiter|replace('\t', '\\t') }}</code> ·
+        {{ headers|length }} colonne
+        {% if auto_template_name %}
+          · <span class="text-green-700">mapping auto-applicato da template "{{ auto_template_name }}"</span>
+        {% endif %}
+      </p>
+    </div>
+    <button
+      type="button"
+      onclick="document.getElementById('upload-zone-wrap').outerHTML = ''; location.reload();"
+      class="text-xs text-gray-500 hover:text-gray-700"
+    >Annulla</button>
+  </div>
+
+  <div class="p-4">
+    <h4 class="text-xs font-semibold text-gray-600 uppercase tracking-wide mb-2">Preview (prime {{ sample|length }} righe)</h4>
+    <div class="overflow-x-auto border border-gray-200 rounded mb-6">
+      <table class="min-w-full text-xs">
+        <thead class="bg-gray-50 text-gray-600">
+          <tr>
+            {% for h in headers %}<th class="px-2 py-1.5 text-left font-medium whitespace-nowrap">{{ h }}</th>{% endfor %}
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+          {% for row in sample %}
+            <tr>{% for h in headers %}<td class="px-2 py-1.5 text-gray-700 truncate max-w-xs">{{ row.get(h, '') }}</td>{% endfor %}</tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <p class="text-xs text-gray-500 mb-4 px-3 py-2 bg-blue-50 border border-blue-200 rounded">
+      Il CSV deve essere in formato <strong>denormalizzato</strong>: 1 riga del file = 1 line item.
+      I campi HEADER si ripetono su tutte le righe dello stesso ordine; il sistema le raggruppa per <code>numero_ordine</code>.
+      L'importo totale del PO viene calcolato sommando gli importi delle righe.
+    </p>
+
+    <form
+      hx-post="/api/orders/import"
+      hx-target="#upload-zone-wrap"
+      hx-swap="outerHTML"
+    >
+      <input type="hidden" name="uid" value="{{ uid }}"/>
+      <input type="hidden" name="filename" value="{{ filename }}"/>
+
+      {# ============ Sezione HEADER ============ #}
+      <h4 class="text-xs font-semibold text-gray-700 uppercase tracking-wide mb-3 border-l-4 border-blue-500 pl-2">
+        Header ordine (1 valore per ogni numero_ordine)
+      </h4>
+      <div class="grid grid-cols-2 gap-x-6 gap-y-3 mb-6">
+        {% for field_name, meta in header_fields.items() %}
+          {% set current = auto_mapping.get(field_name, '') %}
+          <div>
+            <label class="text-xs font-medium text-gray-700 mb-1 flex items-center gap-1.5">
+              <span>{{ meta.label }}</span>
+              {% if meta.required %}<span class="text-red-500 text-[10px]">obbligatorio</span>{% endif %}
+            </label>
+            <select name="mapping_{{ field_name }}"
+                    class="w-full px-2 py-1.5 border border-gray-300 rounded text-sm bg-white focus:outline-none focus:border-blue-500">
+              <option value="">— non mappare —</option>
+              {% for h in headers %}
+                <option value="{{ h }}" {% if current == h %}selected{% endif %}>{{ h }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        {% endfor %}
+      </div>
+
+      {# ============ Sezione LINE ITEM ============ #}
+      <h4 class="text-xs font-semibold text-gray-700 uppercase tracking-wide mb-3 border-l-4 border-green-500 pl-2">
+        Line item (1 valore per ogni riga del CSV)
+      </h4>
+      <div class="grid grid-cols-2 gap-x-6 gap-y-3 mb-6">
+        {% for field_name, meta in line_fields.items() %}
+          {% set current = auto_mapping.get(field_name, '') %}
+          <div>
+            <label class="text-xs font-medium text-gray-700 mb-1 flex items-center gap-1.5">
+              <span>{{ meta.label }}</span>
+              {% if meta.required %}<span class="text-red-500 text-[10px]">obbligatorio</span>{% endif %}
+            </label>
+            <select name="mapping_{{ field_name }}"
+                    class="w-full px-2 py-1.5 border border-gray-300 rounded text-sm bg-white focus:outline-none focus:border-blue-500">
+              <option value="">— non mappare —</option>
+              {% for h in headers %}
+                <option value="{{ h }}" {% if current == h %}selected{% endif %}>{{ h }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="border-t border-gray-200 pt-4 mb-4">
+        <label class="flex items-center gap-2 text-sm text-gray-700 mb-2">
+          <input type="checkbox" name="save_template" {% if auto_template_name %}checked{% endif %} class="rounded"/>
+          <span>Salva questo mapping come template (verrà applicato automaticamente al prossimo CSV con le stesse colonne)</span>
+        </label>
+        <input type="text" name="template_name" value="{{ auto_template_name or '' }}"
+               placeholder="Nome template (es. 'Gestionale ACME', 'Export Esempio')"
+               class="w-full px-2 py-1.5 border border-gray-300 rounded text-sm focus:outline-none focus:border-blue-500"/>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button type="submit"
+                class="px-4 py-2 bg-blue-600 text-white rounded text-sm font-medium hover:bg-blue-700">
+          Importa ordini
+        </button>
+        <span class="text-xs text-gray-500">
+          Righe con campi obbligatori mancanti verranno scartate e segnalate.
+        </span>
+      </div>
+    </form>
+  </div>
+</section>

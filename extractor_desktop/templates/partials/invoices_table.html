@@ -1,0 +1,22 @@
+{# Renderizza l'intero <tbody>. Se any_processing=True, attiva polling HTMX. #}
+<tbody id="invoices-table-body"
+  class="divide-y divide-gray-100"
+  {% if any_processing %}
+  hx-get="/api/invoices"
+  hx-trigger="every 2s"
+  hx-target="this"
+  hx-swap="outerHTML"
+  {% endif %}
+>
+  {% if not invoices %}
+    <tr>
+      <td colspan="9" class="px-4 py-10 text-center text-gray-400">
+        Nessuna fattura caricata. Inizia trascinando un PDF nell'area sopra.
+      </td>
+    </tr>
+  {% else %}
+    {% for inv in invoices %}
+      {% include "partials/invoice_row.html" %}
+    {% endfor %}
+  {% endif %}
+</tbody>

@@ -1,0 +1,67 @@
+{# Singola riga ordine. Variabili: po (PurchaseOrder), billing (dict[po.id → info]). #}
+{% set stato_map = {
+  'aperto':   ('bg-blue-100 text-blue-800',     'Aperto'),
+  'evaso':    ('bg-green-100 text-green-800',   'Evaso'),
+  'parziale': ('bg-yellow-100 text-yellow-800', 'Parziale'),
+  'chiuso':   ('bg-gray-200 text-gray-700',     'Chiuso'),
+  'ignoto':   ('bg-gray-100 text-gray-500',     'N/D'),
+} %}
+{% set stato_key = po.stato_ordine.value if po.stato_ordine.value is defined else po.stato_ordine %}
+{% set badge_class, badge_label = stato_map.get(stato_key, ('bg-gray-100 text-gray-700', stato_key)) %}
+
+{% set bill = billing.get(po.id, {"status": "non_fatturato", "billed": 0, "total": po.importo_totale, "n_invoices": 0}) %}
+{% set bill_map = {
+  'non_fatturato':   ('bg-red-50 text-red-700 border-red-200',         'Non fatturato'),
+  'parziale':        ('bg-yellow-50 text-yellow-700 border-yellow-200', 'Parziale'),
+  'completo':        ('bg-green-50 text-green-700 border-green-200',    'Completo'),
+  'sovra_fatturato': ('bg-orange-100 text-orange-800 border-orange-300','⚠ Sovra-fatt.'),
+} %}
+{% set bill_cls, bill_label = bill_map.get(bill.status, ('bg-gray-100 text-gray-500 border-gray-200', bill.status)) %}
+
+<tr id="order-row-{{ po.id }}" class="hover:bg-gray-50">
+  <td class="px-4 py-3 font-medium text-gray-900 truncate max-w-xs">{{ po.numero_ordine }}</td>
+  <td class="px-4 py-3 text-gray-500 tabular-nums whitespace-nowrap">{{ po.data_ordine.strftime('%d/%m/%Y') }}</td>
+  <td class="px-4 py-3 text-gray-700">{{ po.fornitore_ragione_sociale }}</td>
+  <td class="px-4 py-3 text-gray-500 tabular-nums">{{ po.fornitore_piva or '—' }}</td>
+  <td class="px-4 py-3 text-right text-gray-900 tabular-nums whitespace-nowrap">
+    {{ '{:,.2f} €'.format(po.importo_totale)|replace(',', 'X')|replace('.', ',')|replace('X', '.') }}
+  </td>
+  <td class="px-4 py-3 text-center text-xs text-gray-500 tabular-nums">{{ po.lines|length }}</td>
+  <td class="px-4 py-3">
+    <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium {{ badge_class }}">{{ badge_label }}</span>
+  </td>
+  <td class="px-4 py-3 whitespace-nowrap">
+    <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium border {{ bill_cls }}"
+          title="Fatturato: {{ bill.billed }} € su {{ bill.total }} € ({{ bill.n_invoices }} fatture)">
+      {{ bill_label }}
+    </span>
+    {% if bill.status == 'parziale' %}
+      <span class="block text-[10px] text-gray-500 mt-0.5 tabular-nums">
+        {{ '{:,.2f}'.format(bill.billed)|replace(',', 'X')|replace('.', ',')|replace('X', '.') }} /
+        {{ '{:,.2f}'.format(bill.total)|replace(',', 'X')|replace('.', ',')|replace('X', '.') }} €
+      </span>
+    {% elif bill.status == 'sovra_fatturato' %}
+      <span class="block text-[10px] text-orange-700 mt-0.5 tabular-nums" title="Importo fatturato > totale ordine">
+        +{{ '{:,.2f}'.format((bill.billed - bill.total)|abs)|replace(',', 'X')|replace('.', ',')|replace('X', '.') }} €
+      </span>
+    {% endif %}
+  </td>
+  <td class="px-4 py-3 text-right whitespace-nowrap">
+    <button
+      type="button"
+      hx-get="/api/orders/{{ po.id }}/panel"
+      hx-target="#order-panel"
+      hx-swap="innerHTML"
+      hx-on::after-request="if(event.detail.successful){document.getElementById('order-panel').scrollIntoView({behavior:'smooth',block:'start'})}"
+      class="text-blue-600 hover:text-blue-800 text-sm mr-2"
+    >Apri</button>
+    <button
+      type="button"
+      hx-delete="/api/orders/{{ po.id }}"
+      hx-target="#order-row-{{ po.id }}"
+      hx-swap="outerHTML"
+      hx-confirm="Eliminare l'ordine &quot;{{ po.numero_ordine }}&quot; e tutte le sue {{ po.lines|length }} righe?"
+      class="text-red-600 hover:text-red-800 text-sm"
+    >Elimina</button>
+  </td>
+</tr>

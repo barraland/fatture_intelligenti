@@ -1,0 +1,81 @@
+{% set status_classes = {
+  'uploaded':   ('bg-gray-100 text-gray-700',    'In coda'),
+  'processing': ('bg-blue-100 text-blue-800',    'Elaborazione...'),
+  'extracted':  ('bg-green-100 text-green-800',  'Estratta'),
+  'error':      ('bg-red-100 text-red-800',      'Errore'),
+} %}
+{% set status_key = (inv.processing_status.value if inv.processing_status.value is defined else inv.processing_status) %}
+{% set badge_class, badge_label = status_classes.get(status_key, ('bg-gray-100 text-gray-700', status_key)) %}
+<tr id="invoice-row-{{ inv.id }}" class="hover:bg-gray-50">
+  <td class="px-4 py-3 font-medium text-gray-900 truncate max-w-xs">{{ inv.filename }}</td>
+  <td class="px-4 py-3 text-gray-500">{{ inv.uploaded_at.strftime('%d/%m/%Y %H:%M') }}</td>
+  <td class="px-4 py-3 text-gray-700">{{ (inv.data.emittente_ragione_sociale if inv.data else '—') }}</td>
+  <td class="px-4 py-3 text-gray-700">{{ (inv.data.numero if inv.data else '—') }}</td>
+  <td class="px-4 py-3 text-gray-700 whitespace-nowrap">
+    {% if inv.deadlines %}
+      {% set first = inv.deadlines|sort(attribute='data')|first %}
+      <span class="tabular-nums">{{ first.data.strftime('%d/%m/%Y') }}</span>
+      {% if inv.deadlines|length > 1 %}
+        <span class="ml-1 inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-blue-100 text-blue-800"
+              title="Pagamento rateizzato">{{ inv.deadlines|length }} rate</span>
+      {% endif %}
+    {% else %}
+      <span class="text-gray-400">—</span>
+    {% endif %}
+  </td>
+  <td class="px-4 py-3 text-right text-gray-900 tabular-nums">
+    {{ '{:,.2f} €'.format(inv.data.totale_documento)|replace(',', 'X')|replace('.', ',')|replace('X', '.') if inv.data else '—' }}
+  </td>
+  <td class="px-4 py-3">
+    <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium {{ badge_class }}">
+      {{ badge_label }}
+    </span>
+    {% if status_key == 'error' and inv.error_message %}
+      <div class="text-xs text-red-600 mt-1 truncate max-w-xs" title="{{ inv.error_message }}">{{ inv.error_message }}</div>
+    {% endif %}
+  </td>
+  {# ---------- colonna Match ordine ---------- #}
+  {% set m_key = inv.match_status.value if inv.match_status.value is defined else inv.match_status %}
+  {% set match_classes = {
+    'matched':   ('bg-green-100 text-green-800 border-green-200',   'green'),
+    'ambiguous': ('bg-orange-100 text-orange-800 border-orange-200', 'orange'),
+    'no_match':  ('bg-red-100 text-red-800 border-red-200',          'red'),
+    'na':        ('bg-gray-100 text-gray-500 border-gray-200',       'gray'),
+    'pending':   ('bg-gray-50 text-gray-400 border-gray-200',        'pending'),
+  } %}
+  {% set badge_cls, _color = match_classes.get(m_key, ('bg-gray-100 text-gray-500', 'gray')) %}
+  <td class="px-4 py-3 whitespace-nowrap">
+    {% set top_match = inv.matches[0] if inv.matches else None %}
+    {% if m_key == 'matched' and top_match %}
+      <a href="/invoice/{{ inv.id }}"
+         class="inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium border {{ badge_cls }} hover:opacity-80"
+         title="Match con PO {{ top_match.purchase_order.numero_ordine }} · score {{ top_match.score }} · {{ top_match.match_status.value if top_match.match_status.value is defined else top_match.match_status }}{% if top_match.confirmed_by_user %} (confermato){% endif %}">
+        <span>{{ top_match.purchase_order.numero_ordine }}</span>
+        <span class="text-[10px] opacity-70">{{ top_match.score|int }}%</span>
+      </a>
+    {% elif m_key == 'ambiguous' %}
+      <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium border {{ badge_cls }}"
+            title="{{ inv.matches|length }} candidati con score simile. Apri la fattura per scegliere.">
+        Ambiguo ({{ inv.matches|length }})
+      </span>
+    {% elif m_key == 'no_match' %}
+      <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium border {{ badge_cls }}">No match</span>
+    {% elif m_key == 'na' %}
+      <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium border {{ badge_cls }}"
+            title="Marcata come 'non applicabile' (es. utenza, ricorrente)">N/A</span>
+    {% else %}
+      <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium border {{ badge_cls }}">—</span>
+    {% endif %}
+  </td>
+  <td class="px-4 py-3 text-right whitespace-nowrap">
+    <a href="/invoice/{{ inv.id }}" class="text-blue-600 hover:text-blue-800 text-sm">Apri</a>
+    <button
+      type="button"
+      hx-delete="/api/invoices/{{ inv.id }}"
+      hx-target="#invoice-row-{{ inv.id }}"
+      hx-swap="outerHTML"
+      hx-confirm="Eliminare la fattura &quot;{{ inv.filename }}&quot;? Il PDF sarà rimosso anche dal disco."
+      class="text-red-600 hover:text-red-800 text-sm ml-3"
+    >Elimina</button>
+  </td>
+</tr>

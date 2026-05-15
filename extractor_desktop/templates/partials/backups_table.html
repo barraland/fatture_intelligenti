@@ -1,0 +1,28 @@
+{# Lista backup esistenti. Variabili: backups (list[dict]), oob (bool optional). #}
+<div id="backups-list" {% if oob %}hx-swap-oob="true"{% endif %}>
+  {% if not backups %}
+    <p class="text-sm text-gray-400 italic">Nessun backup ancora creato.</p>
+  {% else %}
+    <table class="min-w-full text-xs">
+      <thead class="text-gray-500">
+        <tr>
+          <th class="text-left py-1 pr-2">File</th>
+          <th class="text-left py-1 pr-2">Creato</th>
+          <th class="text-right py-1">Dimensione</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-100">
+        {% for b in backups %}
+        <tr>
+          <td class="py-1.5 pr-2 font-mono text-[11px]">{{ b.name }}</td>
+          <td class="py-1.5 pr-2 text-gray-500">{{ b.mtime|replace('T', ' ') }}</td>
+          <td class="py-1.5 text-right tabular-nums">{{ b.size_kb }} KB</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p class="text-[10px] text-gray-400 mt-2">
+      Mantenuti gli ultimi 30 backup (i più vecchi vengono cancellati automaticamente).
+    </p>
+  {% endif %}
+</div>

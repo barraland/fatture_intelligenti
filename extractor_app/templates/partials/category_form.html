@@ -1,0 +1,99 @@
+{# Form per creare o modificare una categoria.
+   Variabili attese:
+     - obj: Category | None  (None → create, altrimenti edit)
+     - parent_id: int | None (contesto, può essere None per root)
+#}
+{% set is_edit = obj is not none %}
+{% set form_id = 'cat-edit-form-' ~ obj.id if is_edit else 'cat-new-form-' ~ (parent_id or 'root') %}
+
+{% if is_edit %}
+  {# Sostituisce la label in modalità edit #}
+  <div id="cat-label-{{ obj.id }}" class="py-2">
+{% else %}
+  {# Caso create: viene appeso come <li> nella lista figli del parent #}
+  <li id="{{ form_id }}" class="py-2 bg-blue-50/40 border border-blue-200 rounded px-3 my-1">
+{% endif %}
+
+  <form
+    {% if is_edit %}
+      hx-patch="/api/categories/{{ obj.id }}"
+      hx-target="#cat-label-{{ obj.id }}"
+      hx-swap="outerHTML"
+    {% else %}
+      hx-post="/api/categories"
+      hx-target="#{{ form_id }}"
+      hx-swap="outerHTML"
+    {% endif %}
+    class="space-y-2"
+  >
+    {% if not is_edit %}
+      <input type="hidden" name="parent_id" value="{{ parent_id or '' }}"/>
+    {% endif %}
+
+    <div class="grid grid-cols-12 gap-2">
+      <div class="col-span-2">
+        <label class="text-[10px] uppercase text-gray-500 block mb-0.5">Codice</label>
+        <input
+          name="codice" required
+          value="{{ obj.codice if is_edit else '' }}"
+          placeholder="1.2.5"
+          class="w-full font-mono text-xs px-2 py-1 border border-gray-300 rounded focus:outline-none focus:border-blue-500"
+        />
+      </div>
+      <div class="col-span-4">
+        <label class="text-[10px] uppercase text-gray-500 block mb-0.5">Nome</label>
+        <input
+          name="nome" required
+          value="{{ obj.nome if is_edit else '' }}"
+          placeholder="Es. Consulenze fiscali"
+          class="w-full text-sm px-2 py-1 border border-gray-300 rounded focus:outline-none focus:border-blue-500"
+        />
+      </div>
+      <div class="col-span-6">
+        <label class="text-[10px] uppercase text-gray-500 block mb-0.5">Descrizione (aiuta il LLM)</label>
+        <input
+          name="descrizione"
+          value="{{ obj.descrizione if is_edit else '' }}"
+          placeholder="Cosa rientra in questa categoria"
+          class="w-full text-sm px-2 py-1 border border-gray-300 rounded focus:outline-none focus:border-blue-500"
+        />
+      </div>
+    </div>
+
+    {% if is_edit %}
+      <div>
+        <label class="text-[10px] uppercase text-gray-500 block mb-0.5">Categoria genitore (vuoto = root)</label>
+        <input
+          name="parent_id" type="number"
+          value="{{ obj.parent_id or '' }}"
+          placeholder="ID parent o vuoto"
+          class="w-32 text-xs font-mono px-2 py-1 border border-gray-300 rounded focus:outline-none focus:border-blue-500"
+        />
+      </div>
+    {% endif %}
+
+    <div class="flex items-center gap-2">
+      <button
+        type="submit"
+        class="text-xs px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700"
+      >{{ 'Salva' if is_edit else 'Crea' }}</button>
+      <button
+        type="button"
+        class="text-xs px-3 py-1 border border-gray-300 rounded hover:bg-gray-50"
+        {% if is_edit %}
+          hx-get="/api/categories/{{ obj.id }}/view"
+          hx-target="#cat-label-{{ obj.id }}"
+          hx-swap="outerHTML"
+        {% else %}
+          {% set btn_id = 'add-child-btn-' ~ parent_id if parent_id else 'add-root-btn' %}
+          onclick="document.getElementById('{{ form_id }}').remove(); var b=document.getElementById('{{ btn_id }}'); if(b){b.disabled=false;b.style.opacity='1';}"
+        {% endif %}
+      >Annulla</button>
+    </div>
+  </form>
+
+{% if is_edit %}
+  </div>
+{% else %}
+  </li>
+{% endif %}

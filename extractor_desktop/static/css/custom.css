@@ -1,0 +1,21 @@
+/* Override e stili custom minimi. La maggior parte dello styling è via Tailwind utility classes. */
+.tabular-nums { font-variant-numeric: tabular-nums; }
+.toast { animation: toast-in 180ms ease-out; }
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Feedback visivo sul campo dopo PATCH riuscita */
+.saved-flash {
+  animation: saved-flash 900ms ease-out;
+}
+@keyframes saved-flash {
+  0%   { background-color: #d1fae5; border-color: #10b981; }
+  100% { background-color: transparent; border-color: #e5e7eb; }
+}
+
+/* Indicatore upload visibile solo durante la richiesta HTMX */
+.htmx-indicator { display: none; }
+.htmx-request .htmx-indicator,
+.htmx-request.htmx-indicator { display: inline; }

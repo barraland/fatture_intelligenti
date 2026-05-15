@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="default.css">
+</head>
+<body>
+  <!-- Intestazione -->
+  <header class="header">
+    <div class="header-left">
+      <div class="logo-placeholder">{{ fattura.emittente.ragione_sociale|upper }}</div>
+      <div class="emittente-dati">
+        <p>{{ fattura.emittente.indirizzo.via }}</p>
+        <p>{{ fattura.emittente.indirizzo.cap }} {{ fattura.emittente.indirizzo.citta }} ({{ fattura.emittente.indirizzo.provincia }})</p>
+        <p>P.IVA: {{ fattura.emittente.partita_iva }} &mdash; C.F.: {{ fattura.emittente.codice_fiscale }}</p>
+        {% if fattura.emittente.telefono %}<p>Tel: {{ fattura.emittente.telefono }}</p>{% endif %}
+        {% if fattura.emittente.email %}<p>Email: {{ fattura.emittente.email }}</p>{% endif %}
+        {% if fattura.emittente.pec %}<p>PEC: {{ fattura.emittente.pec }}</p>{% endif %}
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="tipo-documento">{{ fattura.label_tipo_documento }}</div>
+      <table class="doc-info">
+        <tr><td class="label">Numero:</td><td>{{ fattura.numero }}</td></tr>
+        <tr><td class="label">Data:</td><td>{{ fattura.data_emissione|format_date }}</td></tr>
+        {% if fattura.data_scadenza %}
+        <tr><td class="label">Scadenza:</td><td>{{ fattura.data_scadenza|format_date }}</td></tr>
+        {% endif %}
+      </table>
+    </div>
+  </header>
+
+  <!-- Destinatario -->
+  <section class="destinatario-box">
+    <div class="destinatario-label">Destinatario</div>
+    <div class="destinatario-dati">
+      <p class="ragione-sociale">{{ fattura.destinatario.ragione_sociale }}</p>
+      <p>{{ fattura.destinatario.indirizzo.via }}</p>
+      <p>{{ fattura.destinatario.indirizzo.cap }} {{ fattura.destinatario.indirizzo.citta }} ({{ fattura.destinatario.indirizzo.provincia }})</p>
+      <p>P.IVA: {{ fattura.destinatario.partita_iva }} &mdash; C.F.: {{ fattura.destinatario.codice_fiscale }}</p>
+      {% if fattura.destinatario.codice_destinatario_sdi %}
+      <p>Cod. Destinatario SDI: {{ fattura.destinatario.codice_destinatario_sdi }}</p>
+      {% endif %}
+      {% if fattura.destinatario.pec %}
+      <p>PEC: {{ fattura.destinatario.pec }}</p>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- Tabella righe -->
+  <table class="righe-table">
+    <thead>
+      <tr>
+        <th class="col-codice">Codice</th>
+        <th class="col-desc">Descrizione</th>
+        <th class="col-um">U.M.</th>
+        <th class="col-qty">Q.tà</th>
+        <th class="col-prezzo">Prezzo Unit.</th>
+        <th class="col-sconto">Sconto%</th>
+        <th class="col-imponibile">Imponibile</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for riga in fattura.righe %}
+      <tr>
+        <td class="col-codice">{{ riga.codice_articolo or "" }}</td>
+        <td class="col-desc">
+          <span class="riga-titolo">{{ riga.titolo }}</span>
+          {% if riga.descrizione %}
+          <br><span class="riga-descrizione">{{ riga.descrizione }}</span>
+          {% endif %}
+        </td>
+        <td class="col-um center">{{ riga.unita_misura }}</td>
+        <td class="col-qty num">{{ riga.quantita|format_qty }}</td>
+        <td class="col-prezzo num">{{ riga.prezzo_unitario|format_money }}</td>
+        <td class="col-sconto num">{% if riga.sconto_percentuale %}{{ riga.sconto_percentuale|format_pct }}{% endif %}</td>
+        <td class="col-imponibile num">{{ riga.imponibile_riga|format_money }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <!-- Note -->
+  {% if fattura.note %}
+  <section class="note-section">
+    <div class="note-label">Note</div>
+    <div class="note-content">{{ fattura.note|nl2br }}</div>
+  </section>
+  {% endif %}
+
+  <!-- Riepilogo IVA + Totali -->
+  <div class="bottom-section">
+    <div class="riepilogo-iva">
+      <div class="section-title">Riepilogo IVA</div>
+      <table class="riepilogo-table">
+        <thead>
+          <tr>
+            <th>Aliquota</th>
+            <th>Imponibile</th>
+            <th>Imposta</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in fattura.riepilogo_iva %}
+          <tr>
+            <td class="center">{{ r.aliquota|format_pct }}</td>
+            <td class="num">{{ r.imponibile|format_money }}</td>
+            <td class="num">{{ r.imposta|format_money }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="totali-box">
+      <table class="totali-table">
+        <tr>
+          <td class="label">Imponibile:</td>
+          <td class="num">{{ fattura.imponibile_totale|format_money }}</td>
+        </tr>
+        <tr>
+          <td class="label">IVA:</td>
+          <td class="num">{{ fattura.iva_totale|format_money }}</td>
+        </tr>
+        {% if fattura.bollo %}
+        <tr>
+          <td class="label">Bollo:</td>
+          <td class="num">{{ fattura.bollo.importo|format_money }}</td>
+        </tr>
+        {% endif %}
+        <tr class="totale-documento">
+          <td class="label">Totale documento:</td>
+          <td class="num">{{ fattura.totale_documento|format_money }}</td>
+        </tr>
+        {% if fattura.ritenuta_acconto %}
+        <tr class="ritenuta">
+          <td class="label">Ritenuta d'acconto ({{ fattura.ritenuta_acconto.percentuale|format_pct }}):</td>
+          <td class="num">&minus; {{ fattura.importo_ritenuta|format_money }}</td>
+        </tr>
+        {% endif %}
+        <tr class="netto-pagare">
+          <td class="label">NETTO A PAGARE:</td>
+          <td class="num">{{ fattura.netto_a_pagare|format_money }}</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- Footer: pagamento e diciture fiscali -->
+  <footer class="footer">
+    {% if fattura.pagamento %}
+    <div class="pagamento-section">
+      <div class="section-title">Modalità di pagamento</div>
+      <p>{{ fattura.pagamento.modalita.value|capitalize }}
+      {% if fattura.emittente.iban %} &mdash; IBAN: {{ fattura.emittente.iban }}{% endif %}
+      </p>
+      {% if fattura.pagamento.causale %}
+      <p>Causale: {{ fattura.pagamento.causale }}</p>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <div class="diciture-fiscali">
+      {% if fattura.emittente.regime_fiscale.value == "forfettario" %}
+      <p>Operazione effettuata ai sensi dell'art. 1, commi 54-89, Legge n. 190/2014 &mdash; Regime forfettario. Non soggetta a IVA né a ritenuta d'acconto.</p>
+      {% endif %}
+      {% if fattura.emittente.regime_fiscale.value == "minimo" %}
+      <p>Operazione effettuata ai sensi dell'art. 27, commi 1 e 2, D.L. 98/2011 &mdash; Regime dei minimi.</p>
+      {% endif %}
+      {% if fattura.split_payment %}
+      <p>Operazione soggetta a split payment ai sensi dell'art. 17-ter del DPR 633/72.</p>
+      {% endif %}
+      {% if fattura.reverse_charge %}
+      <p>Operazione soggetta a reverse charge ai sensi dell'art. 17, comma 6, del DPR 633/72.</p>
+      {% endif %}
+      {% if fattura.ritenuta_acconto %}
+      <p>Soggetto a ritenuta d'acconto del {{ fattura.ritenuta_acconto.percentuale|format_pct }} ai sensi del DPR 600/73.</p>
+      {% endif %}
+    </div>
+  </footer>
+</body>
+</html>

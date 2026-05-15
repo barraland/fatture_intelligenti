@@ -1,0 +1,463 @@
+[
+  {
+    "emittente": {
+      "ragione_sociale": "Cantina Vinicola Verdi S.r.l.",
+      "partita_iva": "01122334455",
+      "codice_fiscale": "01122334455",
+      "indirizzo": {"via": "Strada del Vino 12", "cap": "12050", "citta": "Barolo", "provincia": "CN"},
+      "email": "amministrazione@cantinaverdi.it",
+      "pec": "cantinaverdi@pec.it",
+      "iban": "IT45A0306909400000000111222",
+      "regime_fiscale": "ordinario"
+    },
+    "destinatario": {
+      "ragione_sociale": "Beverage Distribution S.p.A.",
+      "partita_iva": "09988776655",
+      "codice_fiscale": "09988776655",
+      "indirizzo": {"via": "Via dei Distributori 8", "cap": "20090", "citta": "Segrate", "provincia": "MI"},
+      "codice_destinatario_sdi": "ABCDE12",
+      "pec": "amministrazione@beveragedist.it",
+      "regime_fiscale": "ordinario"
+    },
+    "tipo_documento": "fattura",
+    "numero": "2025/0234",
+    "data_emissione": "2025-03-10",
+    "data_scadenza": "2025-05-09",
+    "righe": [
+      {"codice_articolo": "BAR-2019-DOCG", "titolo": "Barolo DOCG 2019", "descrizione": "Barolo DOCG annata 2019 - Cassa 6 bottiglie 750ml", "unita_misura": "cassa", "quantita": "20", "prezzo_unitario": "180.00", "aliquota_iva": "22"},
+      {"codice_articolo": "BAR-2020-DOCG", "titolo": "Barolo DOCG 2020", "descrizione": "Barolo DOCG annata 2020 - Cassa 6 bottiglie 750ml", "unita_misura": "cassa", "quantita": "15", "prezzo_unitario": "175.00", "aliquota_iva": "22"}
+    ],
+    "note": "Consegna effettuata il 09/03/2025. Riferimento ordine ODA-2025-0451.",
+    "pagamento": {"modalita": "bonifico", "causale": "Fattura 2025/0234 Cantina Verdi"}
+  },
+  {
+    "emittente": {
+      "ragione_sociale": "Birrificio Artigianale Bianchi S.n.c.",
+      "partita_iva": "02233445566",
+      "codice_fiscale": "02233445566",
+      "indirizzo": {"via": "Via della Birra 45", "cap": "39100", "citta": "Bolzano", "provincia": "BZ"},
+      "email": "info@birrificiobianchi.it",
+      "pec": "birrificiobianchi@pec.it",
+      "iban": "IT22B0306909400000000222333",
+      "regime_fiscale": "ordinario"
+    },
+    "destinatario": {
+      "ragione_sociale": "Beverage Distribution S.p.A.",
+      "partita_iva": "09988776655",
+      "codice_fiscale": "09988776655",
+      "indirizzo": {"via": "Via dei Distributori 8", "cap": "20090", "citta": "Segrate", "provincia": "MI"},
+      "codice_destinatario_sdi": "ABCDE12",
+      "pec": "amministrazione@beveragedist.it",
+      "regime_fiscale": "ordinario"
+    },
+    "tipo_documento": "fattura",
+    "numero": "FT/2025/178",
+    "data_emissione": "2025-03-22",
+    "data_scadenza": "2025-04-21",
+    "righe": [
+      {"codice_articolo": "IPA-CRAFT-33", "titolo": "Birra IPA Craft 33cl", "descrizione": "Birra IPA artigianale 33cl - Cartone 24 bottiglie", "unita_misura": "cartone", "quantita": "50", "prezzo_unitario": "48.00", "aliquota_iva": "22"},
+      {"codice_articolo": "WEISS-CRAFT-50", "titolo": "Birra Weiss Craft 50cl", "descrizione": "Birra Weiss artigianale 50cl - Cartone 12 bottiglie", "unita_misura": "cartone", "quantita": "30", "prezzo_unitario": "42.00", "aliquota_iva": "22"}
+    ],
+    "note": "Pagamento a 30 giorni. Consegna effettuata.",
+    "pagamento": {"modalita": "bonifico", "causale": "FT/2025/178 Birrificio Bianchi"}
+  },
+  {
+    "emittente": {
+      "ragione_sociale": "Distilleria Rossi & Figli S.p.A.",
+      "partita_iva": "03344556677",
+      "codice_fiscale": "03344556677",
+      "indirizzo": {"via": "Via dei Distillati 100", "cap": "37121", "citta": "Verona", "provincia": "VR"},
+      "email": "ordini@distilleriarossi.it",
+      "pec": "distilleriarossi@pec.it",
+      "iban": "IT15C0306909400000000333444",
+      "regime_fiscale": "ordinario"
+    },
+    "destinatario": {
+      "ragione_sociale": "Beverage Distribution S.p.A.",
+      "partita_iva": "09988776655",
+      "codice_fiscale": "09988776655",
+      "indirizzo": {"via": "Via dei Distributori 8", "cap": "20090", "citta": "Segrate", "provincia": "MI"},
+      "codice_destinatario_sdi": "ABCDE12",
+      "pec": "amministrazione@beveragedist.it",
+      "regime_fiscale": "ordinario"
+    },
+    "tipo_documento": "fattura",
+    "numero": "2025-1023",
+    "data_emissione": "2025-04-05",
+    "data_scadenza": "2025-05-05",
+    "righe": [
+      {"codice_articolo": "GRAPPA-RIS-70", "titolo": "Grappa Riserva 70cl", "descrizione": "Grappa Riserva invecchiata 5 anni 70cl - Cartone 6 bottiglie", "unita_misura": "cartone", "quantita": "12", "prezzo_unitario": "210.00", "aliquota_iva": "22"}
+    ],
+    "note": "Consegna effettuata. Materiale verificato all'arrivo.",
+    "pagamento": {"modalita": "bonifico", "causale": "Fattura 2025-1023 Distilleria Rossi"}
+  },
+  {
+    "emittente": {
+      "ragione_sociale": "Cantine Toscane SRL",
+      "partita_iva": "04455667788",
+      "codice_fiscale": "04455667788",
+      "indirizzo": {"via": "Strada Chiantigiana 88", "cap": "53017", "citta": "Radda in Chianti", "provincia": "SI"},
+      "email": "ordini@cantinetoscane.com",
+      "pec": "cantinetoscane@pec.it",
+      "iban": "IT88D0306909400000000444555",
+      "regime_fiscale": "ordinario"
+    },
+    "destinatario": {
+      "ragione_sociale": "Beverage Distribution S.p.A.",
+      "partita_iva": "09988776655",
+      "codice_fiscale": "09988776655",
+      "indirizzo": {"via": "Via dei Distributori 8", "cap": "20090", "citta": "Segrate", "provincia": "MI"},
+      "codice_destinatario_sdi": "ABCDE12",
+      "pec": "amministrazione@beveragedist.it",
+      "regime_fiscale": "ordinario"
+    },
+    "tipo_documento": "fattura",
+    "numero": "FAT-2025-0567",
+    "data_emissione": "2025-03-18",
+    "data_scadenza": "2025-04-17",
+    "righe": [
+      {"codice_articolo": "CHIANTI-RIS-2018", "titolo": "Chianti Classico Riserva 2018", "descrizione": "Chianti Classico DOCG Riserva 2018 - Cassa 6 bottiglie", "unita_misura": "cassa", "quantita": "25", "prezzo_unitario": "95.00", "aliquota_iva": "22"}
+    ],
+    "note": "Importo lievemente superiore rispetto ordine per adeguamento listino 2025.",
+    "pagamento": {"modalita": "bonifico", "causale": "FAT-2025-0567 Cantine Toscane"}
+  },
+  {
+    "emittente": {
+      "ragione_sociale": "Cantina Sociale Pugliese S.C.A.R.L.",
+      "partita_iva": "05566778899",
+      "codice_fiscale": "05566778899",
+      "indirizzo": {"via": "Via dell'Uva 22", "cap": "70010", "citta": "Locorotondo", "provincia": "BA"},
+      "email": "info@cantinapugliese.it",
+      "pec": "cantinapugliese@pec.it",
+      "iban": "IT55E0306909400000000555666",
+      "regime_fiscale": "ordinario"
+    },
+    "destinatario": {
+      "ragione_sociale": "Beverage Distribution S.p.A.",
+      "partita_iva": "09988776655",
+      "codice_fiscale": "09988776655",
+      "indirizzo": {"via": "Via dei Distributori 8", "cap": "20090", "citta": "Segrate", "provincia": "MI"},
+      "codice_destinatario_sdi": "ABCDE12",
+      "pec": "amministrazione@beveragedist.it",
+      "regime_fiscale": "ordinario"
+    },
+    "tipo_documento": "fattura",
+    "numero": "2025/A/0089",
+    "data_emissione": "2025-04-02",
+    "data_scadenza": "2025-05-02",
+    "righe": [
+      {"codice_articolo": "PRIMITIVO-DOC", "titolo": "Primitivo di Manduria DOC", "descrizione": "Primitivo di Manduria DOC 2022 - Cassa 12 bottiglie 750ml", "unita_misura": "cassa", "quantita": "40", "prezzo_unitario": "72.00", "aliquota_iva": "22"},
+      {"codice_articolo": "NEGROAMARO-IGT", "titolo": "Negroamaro IGT Salento", "descrizione": "Negroamaro IGT Salento 2023 - Cassa 12 bottiglie 750ml", "unita_misura": "cassa", "quantita": "30", "prezzo_unitario": "54.00", "aliquota_iva": "22"}
+    ],
+    "note": "Prima consegna parziale - tranche 1 di 3.",
+    "pagamento": {"modalita": "bonifico", "causale": "2025/A/0089 Cantina Pugliese"}
+  },
+  {
+    "emittente": {
+      "ragione_sociale": "Cantina Sociale Pugliese S.C.A.R.L.",
+      "partita_iva": "05566778899",
+      "codice_fiscale": "05566778899",
+      "indirizzo": {"via": "Via dell'Uva 22", "cap": "70010", "citta": "Locorotondo", "provincia": "BA"},
+      "email": "info@cantinapugliese.it",
+      "pec": "cantinapugliese@pec.it",
+      "iban": "IT55E0306909400000000555666",
+      "regime_fiscale": "ordinario"
+    },
+    "destinatario": {
+      "ragione_sociale": "Beverage Distribution S.p.A.",
+      "partita_iva": "09988776655",
+      "codice_fiscale": "09988776655",
+      "indirizzo": {"via": "Via dei Distributori 8", "cap": "20090", "citta": "Segrate", "provincia": "MI"},
+      "codice_destinatario_sdi": "ABCDE12",
+      "pec": "amministrazione@beveragedist.it",
+      "regime_fiscale": "ordinario"
+    },
+    "tipo_documento": "fattura",
+    "numero": "2025/A/0102",
+    "data_emissione": "2025-04-16",
+    "data_scadenza": "2025-05-16",
+    "righe": [
+      {"codice_articolo": "PRIMITIVO-DOC", "titolo": "Primitivo di Manduria DOC", "descrizione": "Primitivo di Manduria DOC 2022 - Cassa 12 bottiglie 750ml", "unita_misura": "cassa", "quantita": "40", "prezzo_unitario": "72.00", "aliquota_iva": "22"},
+      {"codice_articolo": "NEGROAMARO-IGT", "titolo": "Negroamaro IGT Salento", "descrizione": "Negroamaro IGT Salento 2023 - Cassa 12 bottiglie 750ml", "unita_misura": "cassa", "quantita": "30", "prezzo_unitario": "54.00", "aliquota_iva": "22"}
+    ],
+    "note": "Seconda consegna - tranche 2 di 3.",
+    "pagamento": {"modalita": "bonifico", "causale": "2025/A/0102 Cantina Pugliese"}
+  },
+  {
+    "emittente": {
+      "ragione_sociale": "Cantina Sociale Pugliese S.C.A.R.L.",
+      "partita_iva": "05566778899",
+      "codice_fiscale": "05566778899",
+      "indirizzo": {"via": "Via dell'Uva 22", "cap": "70010", "citta": "Locorotondo", "provincia": "BA"},
+      "email": "info@cantinapugliese.it",
+      "pec": "cantinapugliese@pec.it",
+      "iban": "IT55E0306909400000000555666",
+      "regime_fiscale": "ordinario"
+    },
+    "destinatario": {
+      "ragione_sociale": "Beverage Distribution S.p.A.",
+      "partita_iva": "09988776655",
+      "codice_fiscale": "09988776655",
+      "indirizzo": {"via": "Via dei Distributori 8", "cap": "20090", "citta": "Segrate", "provincia": "MI"},
+      "codice_destinatario_sdi": "ABCDE12",
+      "pec": "amministrazione@beveragedist.it",
+      "regime_fiscale": "ordinario"
+    },
+    "tipo_documento": "fattura",
+    "numero": "2025/A/0118",
+    "data_emissione": "2025-04-29",
+    "data_scadenza": "2025-05-29",
+    "righe": [
+      {"codice_articolo": "PRIMITIVO-DOC", "titolo": "Primitivo di Manduria DOC", "descrizione": "Primitivo di Manduria DOC 2022 - Cassa 12 bottiglie 750ml", "unita_misura": "cassa", "quantita": "40", "prezzo_unitario": "72.00", "aliquota_iva": "22"},
+      {"codice_articolo": "NEGROAMARO-IGT", "titolo": "Negroamaro IGT Salento", "descrizione": "Negroamaro IGT Salento 2023 - Cassa 12 bottiglie 750ml", "unita_misura": "cassa", "quantita": "30", "prezzo_unitario": "54.00", "aliquota_iva": "22"}
+    ],
+    "note": "Terza e ultima consegna - tranche 3 di 3. Ordine completato.",
+    "pagamento": {"modalita": "bonifico", "causale": "2025/A/0118 Cantina Pugliese"}
+  },
+  {
+    "emittente": {
+      "ragione_sociale": "Forniture Bar e Ristoranti S.r.l.",
+      "partita_iva": "06677889900",
+      "codice_fiscale": "06677889900",
+      "indirizzo": {"via": "Strada Provinciale 33", "cap": "20094", "citta": "Corsico", "provincia": "MI"},
+      "email": "ordini@fornitureBR.it",
+      "pec": "fornitureBR@pec.it",
+      "iban": "IT88F0306909400000000666777",
+      "regime_fiscale": "ordinario"
+    },
+    "destinatario": {
+      "ragione_sociale": "Beverage Distribution S.p.A.",
+      "partita_iva": "09988776655",
+      "codice_fiscale": "09988776655",
+      "indirizzo": {"via": "Via dei Distributori 8", "cap": "20090", "citta": "Segrate", "provincia": "MI"},
+      "codice_destinatario_sdi": "ABCDE12",
+      "pec": "amministrazione@beveragedist.it",
+      "regime_fiscale": "ordinario"
+    },
+    "tipo_documento": "fattura",
+    "numero": "F-2025-04-127",
+    "data_emissione": "2025-04-30",
+    "data_scadenza": "2025-06-29",
+    "righe": [
+      {"codice_articolo": "BICCH-CALICE", "titolo": "Bicchieri a calice", "descrizione": "Bicchieri a calice professionali da vino - Conf. 12 pezzi", "unita_misura": "conf", "quantita": "20", "prezzo_unitario": "35.00", "aliquota_iva": "22"},
+      {"codice_articolo": "TOVAGLIOLO-PR", "titolo": "Tovaglioli premium", "descrizione": "Tovaglioli carta premium 40x40 - Pacco 200 pezzi", "unita_misura": "pacco", "quantita": "30", "prezzo_unitario": "18.00", "aliquota_iva": "22"},
+      {"codice_articolo": "SOTTOBICCH", "titolo": "Sottobicchieri logo", "descrizione": "Sottobicchieri personalizzati con logo - Conf. 500 pezzi", "unita_misura": "conf", "quantita": "10", "prezzo_unitario": "45.00", "aliquota_iva": "22"}
+    ],
+    "note": "Consolidamento ordini settimanali aprile 2025. Riferimenti: ODA-2025-0501, ODA-2025-0512, ODA-2025-0523.",
+    "pagamento": {"modalita": "bonifico", "causale": "F-2025-04-127 Forniture BR"}
+  },
+  {
+    "emittente": {
+      "ragione_sociale": "Trasporti Veloci S.r.l.",
+      "partita_iva": "07788990011",
+      "codice_fiscale": "07788990011",
+      "indirizzo": {"via": "Via dei Camion 5", "cap": "20019", "citta": "Settimo Milanese", "provincia": "MI"},
+      "email": "fatturazione@trasportiveloci.com",
+      "pec": "trasportiveloci@pec.it",
+      "iban": "IT77G0306909400000000777888",
+      "regime_fiscale": "ordinario"
+    },
+    "destinatario": {
+      "ragione_sociale": "Beverage Distribution S.p.A.",
+      "partita_iva": "09988776655",
+      "codice_fiscale": "09988776655",
+      "indirizzo": {"via": "Via dei Distributori 8", "cap": "20090", "citta": "Segrate", "provincia": "MI"},
+      "codice_destinatario_sdi": "ABCDE12",
+      "pec": "amministrazione@beveragedist.it",
+      "regime_fiscale": "ordinario"
+    },
+    "tipo_documento": "fattura",
+    "numero": "TV-2025-0445",
+    "data_emissione": "2025-04-10",
+    "data_scadenza": "2025-05-10",
+    "righe": [
+      {"codice_articolo": "TRASP-LOC", "titolo": "Trasporto locale Milano", "descrizione": "Servizio trasporto consegne locale area Milano - Aprile 2025 (parte 1)", "unita_misura": "servizio", "quantita": "1", "prezzo_unitario": "850.00", "aliquota_iva": "22"}
+    ],
+    "note": "Fattura parziale aprile, copre prima metà del mese.",
+    "pagamento": {"modalita": "bonifico", "causale": "TV-2025-0445 Trasporti Veloci"}
+  },
+  {
+    "emittente": {
+      "ragione_sociale": "Trasporti Veloci S.r.l.",
+      "partita_iva": "07788990011",
+      "codice_fiscale": "07788990011",
+      "indirizzo": {"via": "Via dei Camion 5", "cap": "20019", "citta": "Settimo Milanese", "provincia": "MI"},
+      "email": "fatturazione@trasportiveloci.com",
+      "pec": "trasportiveloci@pec.it",
+      "iban": "IT77G0306909400000000777888",
+      "regime_fiscale": "ordinario"
+    },
+    "destinatario": {
+      "ragione_sociale": "Beverage Distribution S.p.A.",
+      "partita_iva": "09988776655",
+      "codice_fiscale": "09988776655",
+      "indirizzo": {"via": "Via dei Distributori 8", "cap": "20090", "citta": "Segrate", "provincia": "MI"},
+      "codice_destinatario_sdi": "ABCDE12",
+      "pec": "amministrazione@beveragedist.it",
+      "regime_fiscale": "ordinario"
+    },
+    "tipo_documento": "fattura",
+    "numero": "TV-2025-0489",
+    "data_emissione": "2025-04-30",
+    "data_scadenza": "2025-05-30",
+    "righe": [
+      {"codice_articolo": "TRASP-LOC", "titolo": "Trasporto locale Milano", "descrizione": "Servizio trasporto consegne locale area Milano - Aprile 2025 (parte 2)", "unita_misura": "servizio", "quantita": "1", "prezzo_unitario": "950.00", "aliquota_iva": "22"}
+    ],
+    "note": "Fattura parziale aprile, copre seconda metà del mese.",
+    "pagamento": {"modalita": "bonifico", "causale": "TV-2025-0489 Trasporti Veloci"}
+  },
+  {
+    "emittente": {
+      "ragione_sociale": "Enel Energia S.p.A.",
+      "partita_iva": "06655971007",
+      "codice_fiscale": "06655971007",
+      "indirizzo": {"via": "Viale Regina Margherita 125", "cap": "00198", "citta": "Roma", "provincia": "RM"},
+      "email": "clienti@enel.com",
+      "pec": "enelenergia@pec.enel.it",
+      "iban": "IT11H0306909400000000888999",
+      "regime_fiscale": "ordinario"
+    },
+    "destinatario": {
+      "ragione_sociale": "Beverage Distribution S.p.A.",
+      "partita_iva": "09988776655",
+      "codice_fiscale": "09988776655",
+      "indirizzo": {"via": "Via dei Distributori 8", "cap": "20090", "citta": "Segrate", "provincia": "MI"},
+      "codice_destinatario_sdi": "ABCDE12",
+      "pec": "amministrazione@beveragedist.it",
+      "regime_fiscale": "ordinario"
+    },
+    "tipo_documento": "fattura",
+    "numero": "EN-2025-1234567",
+    "data_emissione": "2025-04-15",
+    "data_scadenza": "2025-05-15",
+    "righe": [
+      {"codice_articolo": "EN-MAG-MR-25", "titolo": "Energia magazzino Segrate", "descrizione": "Fornitura energia elettrica magazzino Segrate - Bimestre marzo/aprile 2025", "unita_misura": "kwh", "quantita": "4500", "prezzo_unitario": "0.18", "aliquota_iva": "22"},
+      {"codice_articolo": "ONERI-SIST", "titolo": "Oneri di sistema", "descrizione": "Oneri generali di sistema bimestre marzo/aprile 2025", "unita_misura": "servizio", "quantita": "1", "prezzo_unitario": "245.00", "aliquota_iva": "10"}
+    ],
+    "note": "Bolletta utility - nessun ordine d'acquisto associato.",
+    "pagamento": {"modalita": "rid", "causale": "Bolletta EN-2025-1234567"}
+  },
+  {
+    "emittente": {
+      "ragione_sociale": "Studio Legale Avv. Marco Bianchi",
+      "partita_iva": "02876990587",
+      "codice_fiscale": "BNCMRC80A01H501Z",
+      "indirizzo": {"via": "Via del Corso 182", "cap": "00186", "citta": "Roma", "provincia": "RM"},
+      "email": "m.bianchi@studiolegalebianchi.it",
+      "pec": "studiobianchi@pec.it",
+      "iban": "IT60X0542811101000000123456",
+      "regime_fiscale": "ordinario"
+    },
+    "destinatario": {
+      "ragione_sociale": "Beverage Distribution S.p.A.",
+      "partita_iva": "09988776655",
+      "codice_fiscale": "09988776655",
+      "indirizzo": {"via": "Via dei Distributori 8", "cap": "20090", "citta": "Segrate", "provincia": "MI"},
+      "codice_destinatario_sdi": "ABCDE12",
+      "pec": "amministrazione@beveragedist.it",
+      "regime_fiscale": "ordinario"
+    },
+    "tipo_documento": "fattura",
+    "numero": "2025/058",
+    "data_emissione": "2025-04-22",
+    "data_scadenza": "2025-05-22",
+    "righe": [
+      {"codice_articolo": "CONS-LEG-EMG", "titolo": "Consulenza legale urgente", "descrizione": "Consulenza legale urgente per contenzioso fornitore non conforme - 8 ore", "unita_misura": "ore", "quantita": "8", "prezzo_unitario": "180.00", "aliquota_iva": "22"}
+    ],
+    "ritenuta_acconto": {"percentuale": "20", "base_percentuale": "100"},
+    "note": "Prestazione professionale non legata a ordine pre-emesso.",
+    "pagamento": {"modalita": "bonifico", "causale": "Fattura 2025/058 Studio Bianchi"}
+  },
+  {
+    "emittente": {
+      "ragione_sociale": "Acque Minerali del Sud S.p.A.",
+      "partita_iva": "08899001122",
+      "codice_fiscale": "08899001122",
+      "indirizzo": {"via": "Via delle Sorgenti 99", "cap": "84100", "citta": "Salerno", "provincia": "SA"},
+      "email": "fatturazione@acqueminsud.it",
+      "pec": "acqueminsud@pec.it",
+      "iban": "IT33I0306909400000000999000",
+      "regime_fiscale": "ordinario"
+    },
+    "destinatario": {
+      "ragione_sociale": "Beverage Distribution S.p.A.",
+      "partita_iva": "09988776655",
+      "codice_fiscale": "09988776655",
+      "indirizzo": {"via": "Via dei Distributori 8", "cap": "20090", "citta": "Segrate", "provincia": "MI"},
+      "codice_destinatario_sdi": "ABCDE12",
+      "pec": "amministrazione@beveragedist.it",
+      "regime_fiscale": "ordinario"
+    },
+    "tipo_documento": "fattura",
+    "numero": "AMS-2025-789",
+    "data_emissione": "2025-04-08",
+    "data_scadenza": "2025-05-08",
+    "righe": [
+      {"codice_articolo": "ACQUA-NAT-150", "titolo": "Acqua minerale naturale 1.5L", "descrizione": "Acqua minerale naturale 1.5L - Bancale 72 confezioni da 6 bottiglie", "unita_misura": "bancale", "quantita": "8", "prezzo_unitario": "180.00", "aliquota_iva": "10"},
+      {"codice_articolo": "ACQUA-FRIZ-150", "titolo": "Acqua minerale frizzante 1.5L", "descrizione": "Acqua minerale frizzante 1.5L - Bancale 72 confezioni da 6 bottiglie", "unita_misura": "bancale", "quantita": "5", "prezzo_unitario": "180.00", "aliquota_iva": "10"}
+    ],
+    "note": "Match ambiguo: ordini ODA-2025-0612 o ODA-2025-0618 (entrambi compatibili per importo e fornitore).",
+    "pagamento": {"modalita": "bonifico", "causale": "AMS-2025-789"}
+  },
+  {
+    "emittente": {
+      "ragione_sociale": "Pasta Fresca Lombarda S.r.l.",
+      "partita_iva": "10011223344",
+      "codice_fiscale": "10011223344",
+      "indirizzo": {"via": "Via del Grano 14", "cap": "26100", "citta": "Cremona", "provincia": "CR"},
+      "email": "ordini@pastalombarda.it",
+      "pec": "pastalombarda@pec.it",
+      "iban": "IT99J0306909400000001000111",
+      "regime_fiscale": "ordinario"
+    },
+    "destinatario": {
+      "ragione_sociale": "Ristorante Da Mario di Mario Esposito",
+      "partita_iva": "11122334455",
+      "codice_fiscale": "SPSMRA70A01F839B",
+      "indirizzo": {"via": "Piazza del Duomo 12", "cap": "20121", "citta": "Milano", "provincia": "MI"},
+      "codice_destinatario_sdi": "0000000",
+      "pec": "ristorantemario@pec.it",
+      "regime_fiscale": "ordinario"
+    },
+    "tipo_documento": "fattura",
+    "numero": "PF-2025-0234",
+    "data_emissione": "2025-04-12",
+    "data_scadenza": "2025-05-12",
+    "righe": [
+      {"codice_articolo": "RAVIOLI-RIC", "titolo": "Ravioli ricotta e spinaci", "descrizione": "Ravioli artigianali ricotta e spinaci - Conf. 1kg", "unita_misura": "conf", "quantita": "15", "prezzo_unitario": "12.00", "aliquota_iva": "10"},
+      {"codice_articolo": "TAGLIATELLE", "titolo": "Tagliatelle all'uovo", "descrizione": "Tagliatelle fresche all'uovo - Conf. 500g", "unita_misura": "conf", "quantita": "30", "prezzo_unitario": "6.50", "aliquota_iva": "10"}
+    ],
+    "note": "Cliente diverso dalla beverage distribution principale. Senza ordine: cliente piccolo che ordina via telefono.",
+    "pagamento": {"modalita": "bonifico", "causale": "PF-2025-0234"}
+  },
+  {
+    "emittente": {
+      "ragione_sociale": "Software Solutions S.r.l.",
+      "partita_iva": "12233445566",
+      "codice_fiscale": "12233445566",
+      "indirizzo": {"via": "Via dell'Innovazione 50", "cap": "10135", "citta": "Torino", "provincia": "TO"},
+      "email": "amministrazione@softsolutions.it",
+      "pec": "softsolutions@pec.it",
+      "iban": "IT44K0306909400000001111222",
+      "regime_fiscale": "ordinario"
+    },
+    "destinatario": {
+      "ragione_sociale": "Beverage Distribution S.p.A.",
+      "partita_iva": "09988776655",
+      "codice_fiscale": "09988776655",
+      "indirizzo": {"via": "Via dei Distributori 8", "cap": "20090", "citta": "Segrate", "provincia": "MI"},
+      "codice_destinatario_sdi": "ABCDE12",
+      "pec": "amministrazione@beveragedist.it",
+      "regime_fiscale": "ordinario"
+    },
+    "tipo_documento": "fattura",
+    "numero": "SS-2025-1456",
+    "data_emissione": "2025-04-01",
+    "data_scadenza": "2025-05-01",
+    "righe": [
+      {"codice_articolo": "SAAS-MENS", "titolo": "Canone software gestionale", "descrizione": "Canone mensile software gestionale aziendale - Aprile 2025", "unita_misura": "mese", "quantita": "1", "prezzo_unitario": "490.00", "aliquota_iva": "22"}
+    ],
+    "note": "Canone ricorrente mensile - contratto annuale senza ordine d'acquisto pre-emesso.",
+    "pagamento": {"modalita": "rid", "causale": "SS-2025-1456 Canone Aprile"}
+  }
+]

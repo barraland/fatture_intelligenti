@@ -1,0 +1,66 @@
+{
+  "emittente": {
+    "ragione_sociale": "Studio Legale Avv. Marco Bianchi",
+    "partita_iva": "02876990587",
+    "codice_fiscale": "BNCMRC80A01H501Z",
+    "indirizzo": {
+      "via": "Via del Corso 182",
+      "cap": "00186",
+      "citta": "Roma",
+      "provincia": "RM"
+    },
+    "email": "m.bianchi@studiolegalebianchi.it",
+    "telefono": "+39 06 6789012",
+    "pec": "studiobianchi@pec.it",
+    "iban": "IT60X0542811101000000123456",
+    "regime_fiscale": "ordinario"
+  },
+  "destinatario": {
+    "ragione_sociale": "Alfa Costruzioni S.r.l.",
+    "partita_iva": "01234567897",
+    "codice_fiscale": "01234567897",
+    "indirizzo": {
+      "via": "Viale Europa 120",
+      "cap": "00144",
+      "citta": "Roma",
+      "provincia": "RM"
+    },
+    "email": "amministrazione@alfacostruzioni.it",
+    "codice_destinatario_sdi": "SUBM70N",
+    "pec": "alfacostruzioni@pec.it",
+    "regime_fiscale": "ordinario"
+  },
+  "tipo_documento": "fattura",
+  "numero": "2025/042",
+  "data_emissione": "2025-03-15",
+  "data_scadenza": "2025-04-15",
+  "righe": [
+    {
+      "codice_articolo": "CONS-001",
+      "titolo": "Consulenza legale stragiudiziale",
+      "descrizione": "Assistenza legale per revisione contratto di appalto e parere su clausole penali - rif. pratica 2025/A-031",
+      "unita_misura": "ore",
+      "quantita": "12",
+      "prezzo_unitario": "150.00",
+      "aliquota_iva": "22"
+    },
+    {
+      "codice_articolo": "CONS-002",
+      "titolo": "Redazione parere pro veritate",
+      "descrizione": "Parere scritto su responsabilità contrattuale in ambito edilizio, con analisi giurisprudenza recente",
+      "unita_misura": "nr",
+      "quantita": "1",
+      "prezzo_unitario": "800.00",
+      "aliquota_iva": "22"
+    }
+  ],
+  "ritenuta_acconto": {
+    "percentuale": "20",
+    "base_percentuale": "100"
+  },
+  "note": "Pagamento a 30 giorni data fattura.\nSi prega di indicare il numero fattura nella causale del bonifico.",
+  "pagamento": {
+    "modalita": "bonifico",
+    "causale": "Fattura 2025/042 - Studio Legale Bianchi"
+  }
+}
